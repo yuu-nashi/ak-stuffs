@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Kingdom Stuffs</title>
+  <style>
+    :root {
+      --bg-body: #f3f5f8;
+      --bg-surface: #ffffff;
+      --bg-muted: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --bg-sticky: #ffffff;
+      --bg-sticky-even: #fafbfd;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --purple: #8b5cf6;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --abyss: #0d9488;
+      --abyss-bg: #f0fdfa;
+      --abyss-border: #99f6e4;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark {
+      --bg-body: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-muted: #162032;
+      --bg-hover: #273549;
+      --bg-sticky: #1e293b;
+      --bg-sticky-even: #192334;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-strong: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --purple: #a78bfa;
+      --purple-bg: #2e1065;
+      --purple-border: #5b21b6;
+      --abyss: #2dd4bf;
+      --abyss-bg: #042f2e;
+      --abyss-border: #115e59;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --success: #34d399;
+      --success-bg: #064e3b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.4;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ヘッダーと時計まわり */
+    .header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cache-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .cache-badge.warn {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .clock-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .clock-card.revs-card {
+      border-color: var(--purple-border);
+      background: var(--purple-bg);
+    }
+
+    .clock-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .revs-card .clock-label {
+      color: var(--purple);
+    }
+
+    .clock-card.abyss-card {
+      border-color: var(--abyss-border);
+      background: var(--abyss-bg);
+    }
+
+    .abyss-card .clock-label {
+      color: var(--abyss);
+    }
+
+    .clock-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 操作パネル（たためるやつ） */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls-panel.hidden {
+      display: none;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"].add-input {
+      padding: 7px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border-radius: 6px;
+      width: 175px;
+      outline: none;
+    }
+
+    input[type="text"].add-input:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 8px 14px;
+      min-height: 34px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--bg-hover);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.revs-btn {
+      color: var(--purple);
+      border-color: var(--purple-border);
+      background: var(--purple-bg);
+    }
+
+    button.revs-btn:hover {
+      opacity: 0.9;
+    }
+
+    button.abyss-btn {
+      color: var(--abyss);
+      border-color: var(--abyss-border);
+      background: var(--abyss-bg);
+    }
+
+    /* 文字が On/Off で変わってもボタンの幅が動かないように固定 */
+    button#abyss-btn {
+      width: 150px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Abyss Modeの時だけ出る2段目。1段目のボタンは動かさない */
+    .abyss-tools {
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+
+    button.abyss-btn.active {
+      background: var(--abyss);
+      border-color: var(--abyss);
+      color: #ffffff;
+    }
+
+    button.danger-btn {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    button.danger-btn:hover {
+      opacity: 0.9;
+    }
+
+    .tip-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .row-count {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* テーブル本体 */
+    .table-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 72vh;
+      box-shadow: var(--shadow-sm);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 8px;
+      height: 52px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    /* Has Charmの右に太い線 (キャラ名の右と同じやつ)。ここから右が動かせる列 */
+    th:nth-child(4), td:nth-child(4) {
+      border-right: 2px solid var(--border-strong);
+    }
+
+    /* ヘッダーは縦スクロールしても上に残す。下線はborderだと一緒に動いてくれないのでshadowで描く */
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--bg-muted);
+      font-weight: 600;
+      border-bottom: none;
+      box-shadow: inset 0 -2px 0 var(--border-strong);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    th:hover {
+      background: var(--bg-hover);
+    }
+
+    th.revs-col-header {
+      color: var(--purple);
+      background: var(--purple-bg);
+    }
+
+    th.abyss-col-header {
+      color: var(--abyss);
+      background: var(--abyss-bg);
+    }
+
+    th.dragging-col {
+      opacity: 0.45;
+    }
+
+    th.drag-over-col {
+      box-shadow: inset 3px 0 0 var(--primary), inset 0 -2px 0 var(--border-strong);
+    }
+
+    /* 1列目(キャラ名)は固定で動かさない */
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--bg-sticky);
+      border-right: 2px solid var(--border-strong);
+      font-weight: 600;
+    }
+
+    th:first-child {
+      z-index: 5;
+      background: var(--bg-muted);
+    }
+
+    tbody tr:nth-child(even) td {
+      background: var(--bg-muted);
+    }
+
+    tbody tr:nth-child(even) td:first-child {
+      background: var(--bg-sticky-even);
+    }
+
+    tbody tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .sort-indicator {
+      font-size: 10px;
+      margin-left: 4px;
+      color: var(--primary);
+    }
+
+    .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 5;
+    }
+
+    .col-resizer:hover, .col-resizer.resizing {
+      background: var(--primary);
+      opacity: 0.6;
+    }
+
+    input[type="text"].cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 13px;
+      color: inherit;
+      outline: none;
+      font-weight: inherit;
+    }
+
+    input[type="text"].cell-input:focus {
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--primary);
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    td.revs-cell input[type="checkbox"] {
+      accent-color: var(--purple);
+    }
+
+    td.abyss-cell input[type="checkbox"] {
+      accent-color: var(--abyss);
+    }
+
+    .timer-cell {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .timer-pill.low {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .timer-empty {
+      color: var(--text-muted);
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 4px 8px;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* キーボードで操作した時に今どこか分かるように */
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* 操作パネルのボタンを「見た目 / リセット / 通知」でグループ分け */
+    .ctrl-sections {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 14px;
+    }
+
+    .ctrl-section + .ctrl-section {
+      border-left: 1px solid var(--border);
+    }
+
+    .ctrl-section:last-child {
+      padding-right: 0;
+    }
+
+    .ctrl-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ctrl-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"].search-input {
+      width: 170px;
+    }
+
+    tbody tr.empty-row td {
+      position: static;
+      height: 72px;
+      border-right: none;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      white-space: normal;
+    }
+
+    /* 設定モーダル */
+    .modal.settings-modal {
+      max-width: 560px;
+    }
+
+    .set-section {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .set-section h5 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .set-row label {
+      font-weight: 600;
+    }
+
+    .set-row input[type="number"] {
+      width: 80px;
+    }
+
+    .set-preview {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .seg button {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .seg button.on {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .color-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-muted);
+    }
+
+    .color-row.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .color-row .color-pick {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 6px 8px;
+    }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      flex: none;
+    }
+
+    .color-name {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .color-hex {
+      font-size: 11px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .color-row .color-reset {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      min-height: 0;
+      visibility: hidden;
+    }
+
+    .color-row.changed .color-reset {
+      visibility: visible;
+    }
+
+    .picker {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-muted);
+      margin-bottom: 10px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      flex: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .wheel-wrap canvas {
+      display: block;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+    }
+
+    .wheel-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    .picker-side {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .picker-side label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    input[type="range"].val-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      outline-offset: 3px;
+    }
+
+    input[type="range"].val-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #475569;
+      cursor: pointer;
+    }
+
+    input[type="range"].val-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #475569;
+      cursor: pointer;
+    }
+
+    .pick-hex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pick-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      flex: none;
+    }
+
+    .modal input[type="text"].pick-hex {
+      width: 100%;
+      margin-bottom: 0;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    @media (max-width: 640px) {
+      .color-list {
+        grid-template-columns: 1fr;
+      }
+      .ctrl-section {
+        padding: 0 10px 0 0;
+      }
+      .ctrl-section + .ctrl-section {
+        border-left: none;
+      }
+    }
+
+    /* モーダル系 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 380px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+    }
+
+    .modal h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .modal input[type="text"], .modal input[type="number"], .modal select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .modal input[type="text"] {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .notif-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: var(--bg-muted);
+    }
+
+    .notif-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notif-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .notif-inputs input[type="number"] {
+      width: 62px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* 右下に出る通知 */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-left: 4px solid var(--primary);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 6px;
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+    }
+
+    .toast strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+      .table-wrapper {
+        max-height: none;
+      }
+      .clock-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .clock-value {
+        font-size: 16px;
+      }
+      input[type="text"].add-input {
+        width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-area">
+      <h1 class="app-title">Aura Kingdom Stuffs</h1>
+      <div class="header-right">
+        <div id="cache-status" class="cache-badge">Checking cache...</div>
+        <button type="button" id="settings-btn">&#9881; Settings</button>
+        <button type="button" id="toggle-controls-btn">Hide Controls &#9650;</button>
+      </div>
+    </div>
+
+    <div class="clock-grid">
+      <div class="clock-card">
+        <div class="clock-label">Local System Time</div>
+        <div class="clock-value" id="local-clock">--:--:--</div>
+      </div>
+      <div class="clock-card">
+        <div class="clock-label" id="server-label">Server Time (UTC+1)</div>
+        <div class="clock-value" id="server-clock">--:--:--</div>
+      </div>
+      <div class="clock-card">
+        <div class="clock-label" id="daily-label">Daily Reset (06:02 UTC+1)</div>
+        <div class="clock-value" id="daily-countdown">--:--:--</div>
+      </div>
+      <div class="clock-card revs-card">
+        <div class="clock-label" id="revs-label">REVS / AMT (06:02 &amp; 18:02)</div>
+        <div class="clock-value" id="revs-countdown">--:--:--</div>
+      </div>
+      <div class="clock-card abyss-card" id="abyss-card">
+        <div class="clock-label" id="abyss-label">Abyss (06:02 / 14:02 / 22:02)</div>
+        <div class="clock-value" id="abyss-countdown">--:--:--</div>
+      </div>
+    </div>
+
+    <div class="controls-panel" id="controls-panel">
+      <div class="control-group">
+        <input type="text" class="add-input" id="new-char-input" placeholder="Character name..." aria-label="New character name" />
+        <button type="button" class="primary" id="add-char-btn">+ Add Character</button>
+        <input type="text" class="add-input search-input" id="search-input" placeholder="Search... (press /)" aria-label="Search characters" />
+      </div>
+      <div class="ctrl-sections">
+        <div class="ctrl-section">
+          <span class="ctrl-label">View</span>
+          <div class="ctrl-row">
+            <button type="button" id="time-format-btn">Time: 24H</button>
+            <button type="button" id="dark-mode-btn">Dark Mode: Off</button>
+            <button type="button" class="abyss-btn" id="abyss-btn">Abyss Mode: Off</button>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Reset</span>
+          <div class="ctrl-row">
+            <button type="button" id="uncheck-dailies-btn">Uncheck Dailies</button>
+            <button type="button" class="revs-btn" id="uncheck-revs-btn">Uncheck REVS / AMT</button>
+            <button type="button" id="reset-cols-btn">Reset Columns</button>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Alerts</span>
+          <div class="ctrl-row">
+            <button type="button" id="notif-btn">Notifications</button>
+          </div>
+        </div>
+      </div>
+      <div class="control-group abyss-tools" id="abyss-tools" style="display:none">
+        <button type="button" class="abyss-btn" id="abyss-all-btn">Show All Columns</button>
+        <button type="button" class="abyss-btn" id="uncheck-abyss-btn">Uncheck Abyss</button>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      <span>Click headers to sort &bull; Drag header borders to resize &bull; Drag columns after <b>Has Charm</b> to reorder &bull; Tick <b>Has Charm</b> for a 24h timer</span>
+      <span class="row-count" id="row-count"></span>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="tracker-table">
+        <colgroup id="col-group"></colgroup>
+        <thead>
+          <tr id="header-row"></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- チャームのタイマー設定 -->
+  <div class="modal-backdrop" id="timer-modal">
+    <div class="modal">
+      <h4 id="modal-title">Set Charm Timer</h4>
+      <p>Enter <b>HH:MM:SS</b> (e.g. <code>13:54:28</code>) or hours (e.g. <code>24</code>).</p>
+      <input type="text" id="timer-input" placeholder="24:00:00" />
+      <div class="modal-actions">
+        <button id="modal-clear-btn" type="button">Clear</button>
+        <button id="modal-cancel-btn" type="button">Cancel</button>
+        <button class="primary" id="modal-save-btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知の設定 -->
+  <div class="modal-backdrop" id="notif-modal">
+    <div class="modal">
+      <h4>Notification Alerts</h4>
+      <p>Get desktop &amp; on-screen alerts before charms expire or resets occur. Keep this tab open for timers to run.</p>
+
+      <div class="notif-row">
+        <label><input type="checkbox" id="notif-charm-enabled" /> Notify when Charm is running out</label>
+        <div class="notif-inputs">
+          <input type="number" id="notif-charm-hours" min="0" max="23" value="1" /> h
+          <input type="number" id="notif-charm-mins" min="0" max="59" value="30" /> mins left
+        </div>
+      </div>
+
+      <div class="notif-row">
+        <label><input type="checkbox" id="notif-daily-enabled" /> <span id="notif-daily-text">Notify before Daily Reset (06:02 UTC+1)</span></label>
+        <div class="notif-inputs">
+          <input type="number" id="notif-daily-mins" min="1" max="180" value="15" /> mins before reset
+        </div>
+      </div>
+
+      <div class="notif-row">
+        <label><input type="checkbox" id="notif-revs-enabled" /> Notify before REVS / AMT Reset</label>
+        <div class="notif-inputs">
+          <input type="number" id="notif-revs-mins" min="1" max="180" value="15" /> mins before reset
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="notif-test-btn" type="button">Test Alert</button>
+        <button id="notif-cancel-btn" type="button">Cancel</button>
+        <button class="primary" id="notif-save-btn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定 (サーバー時間 / 色) -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <h4 id="settings-title">Settings</h4>
+
+      <div class="set-section">
+        <h5>Server Time</h5>
+        <p>Resets follow the game server's clock. Default is <b>UTC+1</b> with resets at minute <b>:02</b>.</p>
+        <div class="set-row">
+          <label for="set-offset">Server timezone</label>
+          <select id="set-offset"></select>
+        </div>
+        <div class="set-row">
+          <label for="set-resetmin">Reset happens at minute</label>
+          <input type="number" id="set-resetmin" min="0" max="59" />
+        </div>
+        <div class="set-preview" id="set-server-preview"></div>
+        <p>Heads up: ticks you already made are checked against the new schedule, so some boxes may untick right away after a change.</p>
+        <button type="button" id="set-server-reset">Reset to default (UTC+1, :02)</button>
+      </div>
+
+      <div class="set-section">
+        <h5>Colors</h5>
+        <div class="seg" id="theme-seg">
+          <button type="button" data-mode="light">Light theme</button>
+          <button type="button" data-mode="dark">Dark theme</button>
+        </div>
+        <p id="color-hint"></p>
+        <div class="color-list" id="color-list"></div>
+
+        <div class="picker">
+          <div class="wheel-wrap" id="wheel-wrap">
+            <canvas id="wheel" width="168" height="168"></canvas>
+            <div class="wheel-dot" id="wheel-dot"></div>
+          </div>
+          <div class="picker-side">
+            <label for="val-slider">Brightness</label>
+            <input type="range" class="val-slider" id="val-slider" min="0" max="100" value="100" />
+            <label for="pick-hex">Hex</label>
+            <div class="pick-hex-row">
+              <div class="pick-preview" id="pick-preview"></div>
+              <input type="text" class="pick-hex" id="pick-hex" maxlength="7" spellcheck="false" />
+            </div>
+            <button type="button" id="pick-reset">Reset this color</button>
+          </div>
+        </div>
+        <button type="button" id="colors-reset-all">Reset all colors in this theme</button>
+      </div>
+
+      <div class="modal-actions" style="margin-top:0">
+        <button class="primary" id="settings-close" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全部チェック外していい？の確認 -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal">
+      <h4 id="confirm-title">Confirm Uncheck</h4>
+      <p id="confirm-message">Are you sure you want to uncheck all?</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" type="button">Cancel</button>
+        <button class="danger-btn" id="confirm-ok-btn" type="button">Yes, Uncheck All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    // Aura Kingdom トラッカー
+    // 設定(サーバー時間・色)は state.settings に入ってて、保存はぜんぶ localStorage。
+    // 画面まわりは applyView、表の描画は renderHead / renderBody、1秒ごとの処理は tick
+
+    // ↓このキーは変えない！変えると今までのセーブが全部見えなくなる
+    var SAVE_KEY = "char_tracker_akto_v8";
+
+    // セーブの「形」を変えた時(名前変更/削除/移動とか)だけ番号を上げて MIGRATIONS に変換を書く。
+    // 列やフィールドを足すだけなら上げなくてOK (足りない分は自動でデフォルトが入る)
+    var DATA_VER = 1;
+    var MIGRATIONS = {
+      // 2: function(st) { /* v1 → v2 */ }
+    };
+    var HOUR24_MS = 24 * 3600 * 1000;
+    var DAILY_KEYS = ["ntl", "tlp", "aqua", "landing", "gaia", "nzk"];
+    var REVS_KEYS = ["revs", "revAmt"];
+
+    // Abyss Modeの時だけ出す列
+    var ABYSS_COLS = [
+      { key: "avarice", label: "Avarice", width: 85, isAbyss: true },
+      { key: "bright", label: "Bright", width: 75, isAbyss: true },
+      { key: "thunder", label: "Thunder", width: 85, isAbyss: true },
+      { key: "hurricane", label: "Hurricane", width: 95, isAbyss: true },
+      { key: "whirlpool", label: "Whirlpool", width: 95, isAbyss: true },
+      { key: "infernal", label: "Infernal", width: 85, isAbyss: true }
+    ];
+    var ABYSS_KEYS = ABYSS_COLS.map(function(c) { return c.key; });
+
+    // サーバー時間のデフォルト。設定画面から変えられる (中身は state.settings)
+    var DEFAULT_OFFSET_MIN = 60;  // UTC+1
+    var DEFAULT_RESET_MIN = 2;    // リセットは毎回 ○:02
+
+    function serverOffsetMs() {
+      return state.settings.serverOffsetMin * 60 * 1000;
+    }
+
+    function resetMin() {
+      return state.settings.resetMin;
+    }
+
+    // 色を変えられる項目。キーはCSS変数の名前。
+    // 下のDEFAULT_COLORSは上のCSS(:root と body.dark)の値と合わせとくこと
+    var COLOR_DEFS = [
+      { key: "--bg-body", label: "Page background" },
+      { key: "--bg-surface", label: "Cards & table" },
+      { key: "--text-main", label: "Main text" },
+      { key: "--text-muted", label: "Muted text" },
+      { key: "--border", label: "Borders" },
+      { key: "--primary", label: "Accent / buttons" },
+      { key: "--purple", label: "REVS / AMT" },
+      { key: "--abyss", label: "Abyss" },
+      { key: "--success", label: "Timer OK" },
+      { key: "--danger", label: "Timer low / warning" }
+    ];
+
+    var DEFAULT_COLORS = {
+      light: {
+        "--bg-body": "#f3f5f8", "--bg-surface": "#ffffff", "--text-main": "#1e293b",
+        "--text-muted": "#64748b", "--border": "#e2e8f0", "--primary": "#3b82f6",
+        "--purple": "#8b5cf6", "--abyss": "#0d9488", "--success": "#10b981", "--danger": "#ef4444"
+      },
+      dark: {
+        "--bg-body": "#0f172a", "--bg-surface": "#1e293b", "--text-main": "#f1f5f9",
+        "--text-muted": "#94a3b8", "--border": "#334155", "--primary": "#3b82f6",
+        "--purple": "#a78bfa", "--abyss": "#2dd4bf", "--success": "#34d399", "--danger": "#f87171"
+      }
+    };
+
+    // applyColorsで上書きする変数ぜんぶ (外す時に使う)
+    var ALL_COLOR_VARS = COLOR_DEFS.map(function(c) { return c.key; }).concat([
+      "--bg-sticky", "--bg-sticky-even", "--bg-muted", "--bg-hover", "--border-strong",
+      "--primary-hover", "--purple-bg", "--purple-border", "--abyss-bg", "--abyss-border",
+      "--success-bg", "--danger-bg"
+    ]);
+
+    // リセット時刻(サーバー時間の「時」)。新しいのが増えたらここに足すだけでOK
+    var RESET_HOURS = {
+      daily: [6],
+      revs: [6, 18],
+      abyss: [6, 14, 22]
+    };
+
+    // どの列がどのリセットに乗ってるか
+    var KEY_RESET = {};
+    DAILY_KEYS.forEach(function(k) { KEY_RESET[k] = "daily"; });
+    REVS_KEYS.forEach(function(k) { KEY_RESET[k] = "revs"; });
+    ABYSS_KEYS.forEach(function(k) { KEY_RESET[k] = "abyss"; });
+
+    var KOTEI_COLS = [
+      { key: "name", label: "Character", width: 150 },
+      { key: "note", label: "Note", width: 95 },
+      { key: "timer", label: "Charm Timer", width: 120 },
+      { key: "hasCharm", label: "Has Charm", width: 95 }
+    ];
+
+    var IDOU_COLS = [
+      { key: "ntl", label: "NTL", width: 70, isRevs: false },
+      { key: "tlp", label: "TLP", width: 70, isRevs: false },
+      { key: "aqua", label: "Aqua", width: 75, isRevs: false },
+      { key: "landing", label: "Landing", width: 85, isRevs: false },
+      { key: "gaia", label: "Gaia", width: 75, isRevs: false },
+      { key: "nzk", label: "NZK", width: 70, isRevs: false },
+      { key: "revs", label: "REVS", width: 75, isRevs: true },
+      { key: "revAmt", label: "REV (AMT)", width: 95, isRevs: true }
+    ];
+
+    // 動かせる列は通常 + Abyss を1つの並び順で管理する
+    var ALL_IDOU = IDOU_COLS.concat(ABYSS_COLS);
+
+    var editIdx = null;
+    var searchWord = "";
+    var kakuninFn = null;
+    var dragKey = null;
+
+    // UTC○○のフィールド(getUTCHoursとか)を読めば、そのままサーバーの時計になる
+    function getServerNow() {
+      return new Date(Date.now() + serverOffsetMs());
+    }
+
+    // atMsより前で一番近いリセットの時刻(ms)。ブラウザ閉じてた間もこれで判定できる
+    function lastResetMs(hours, atMs) {
+      var b = new Date(atMs + serverOffsetMs());
+      var best = null;
+      for (var back = 0; back <= 1; back++) {
+        hours.forEach(function(h) {
+          var t = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() - back, h, resetMin(), 0) - serverOffsetMs();
+          if (t <= atMs && (best === null || t > best)) best = t;
+        });
+      }
+      return best;
+    }
+
+    // atMsより後で一番近いリセットの時刻(ms)
+    function nextResetMs(hours, atMs) {
+      var b = new Date(atMs + serverOffsetMs());
+      var best = null;
+      for (var fwd = 0; fwd <= 1; fwd++) {
+        hours.forEach(function(h) {
+          var t = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() + fwd, h, resetMin(), 0) - serverOffsetMs();
+          if (t > atMs && (best === null || t < best)) best = t;
+        });
+      }
+      return best;
+    }
+
+    // チェックした時間(tickAt)がリセットより前だったら外す。開いた時にも毎秒でも呼ぶ
+    function sweepResets() {
+      var now = Date.now();
+      var last = {};
+      Object.keys(RESET_HOURS).forEach(function(name) {
+        last[name] = lastResetMs(RESET_HOURS[name], now);
+      });
+
+      var changed = false;
+      state.rows.forEach(function(r) {
+        if (!r.tickAt) r.tickAt = {};
+        Object.keys(KEY_RESET).forEach(function(k) {
+          if (!r.checks[k]) return;
+          var t = r.tickAt[k];
+          if (!t || t < last[KEY_RESET[k]]) {
+            r.checks[k] = false;
+            delete r.tickAt[k];
+            changed = true;
+          }
+        });
+      });
+      return changed;
+    }
+
+    // ↓旧データの引き継ぎ用 (tickAtが無かった頃のセーブを読む時だけ使う)
+    // 6:02(UTC+1)をその日の境目にしたいから、その分ずらして日付を取ってる
+    function getDailyId() {
+      var shifted = new Date(Date.now() + 3600 * 1000 - (6 * 3600 + 2 * 60) * 1000);
+      return shifted.toISOString().slice(0, 10);
+    }
+
+    // こっちは同じ考え方で、AM/PMで12時間ごとに区切る
+    function getRevsId() {
+      var shifted = new Date(Date.now() + 3600 * 1000 - (6 * 3600 + 2 * 60) * 1000);
+      var dateStr = shifted.toISOString().slice(0, 10);
+      var half = shifted.getUTCHours() < 12 ? "AM" : "PM";
+      return dateStr + "_" + half;
+    }
+
+    // シークレットとかだとlocalStorage使えないことあるからチェック
+    function canUseStorage() {
+      try {
+        localStorage.setItem("__test__", "1");
+        localStorage.removeItem("__test__");
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    var useCache = canUseStorage();
+    var badge = document.getElementById("cache-status");
+    if (useCache) {
+      badge.textContent = "Local Save Active";
+    } else {
+      badge.textContent = "Local Save (Cache) Blocked";
+      badge.classList.add("warn");
+    }
+
+    function defaultWidths() {
+      var widths = { deleteCol: 46 };
+      KOTEI_COLS.forEach(function(c) { widths[c.key] = c.width; });
+      ALL_IDOU.forEach(function(c) { widths[c.key] = c.width; });
+      return widths;
+    }
+
+    function initState() {
+      var widths = defaultWidths();
+
+      return {
+        dataVer: DATA_VER,
+        lastDailyCycle: getDailyId(),
+        lastRevsCycle: getRevsId(),
+        use12Hour: false,
+        darkMode: false,
+        controlsHidden: false,
+        abyssMode: false,
+        abyssShowAll: false,
+        settings: {
+          serverOffsetMin: DEFAULT_OFFSET_MIN,
+          resetMin: DEFAULT_RESET_MIN,
+          colors: { light: {}, dark: {} }   // 変えた色だけ入る
+        },
+        movableOrder: ALL_IDOU.map(function(c) { return c.key; }),
+        colWidths: widths,
+        sortKey: null,
+        sortDir: 1,
+        notif: {
+          charmEnabled: true,
+          charmHours: 1,
+          charmMins: 30,
+          dailyEnabled: false,
+          dailyMins: 15,
+          revsEnabled: false,
+          revsMins: 15,
+          alertedDailyCycle: "",
+          alertedRevsCycle: ""
+        },
+        rows: [
+          { name: "Does", note: "", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "Red", note: "whoThis", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "Even", note: "", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "Sleep", note: "no", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "Or", note: "", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "Rest", note: "no", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } },
+          { name: "?", note: "", charmEndUTC: null, charmNotifiedForEnd: null, checks: { hasCharm: false, ntl: true, tlp: true, aqua: false, landing: false, gaia: true, nzk: true, revs: false, revAmt: false } }
+        ]
+      };
+    }
+
+    // 昔のセーブ(チェックした時間が残ってない)を新しい形に直す
+    function migrateTicks(st) {
+      var dOk = st.lastDailyCycle === getDailyId();
+      var rOk = st.lastRevsCycle === getRevsId();
+      st.rows.forEach(function(r) {
+        if (!r.tickAt) r.tickAt = {};
+        Object.keys(KEY_RESET).forEach(function(k) {
+          if (!r.checks[k] || r.tickAt[k]) return;
+          var ok = KEY_RESET[k] === "daily" ? dOk : (KEY_RESET[k] === "revs" ? rOk : true);
+          if (ok) r.tickAt[k] = Date.now();
+          else r.checks[k] = false;
+        });
+      });
+      return st;
+    }
+
+    function cloneJson(v) {
+      return JSON.parse(JSON.stringify(v));
+    }
+
+    function isPlainObj(v) {
+      return v !== null && typeof v === "object" && !Array.isArray(v);
+    }
+
+    // 保存データに無い項目をデフォルトで埋める (入れ子のオブジェクトも)。
+    // 型が違う時もデフォルトに戻す。rows と配列はここでは触らない
+    function fillDefaults(target, def) {
+      Object.keys(def).forEach(function(k) {
+        var dv = def[k];
+        if (Array.isArray(dv)) {
+          if (!Array.isArray(target[k])) target[k] = cloneJson(dv);
+        } else if (isPlainObj(dv)) {
+          if (!isPlainObj(target[k])) target[k] = cloneJson(dv);
+          else fillDefaults(target[k], dv);
+        } else if (target[k] === undefined || (dv !== null && typeof target[k] !== typeof dv)) {
+          target[k] = dv;
+        }
+      });
+    }
+
+    // 1キャラ分も同じ。チェック列が増えたら全部falseで入る
+    function fixRow(r, i) {
+      if (!r.id) r.id = "r_" + Date.now() + "_" + i;
+      if (typeof r.name !== "string") r.name = "";
+      if (typeof r.note !== "string") r.note = "";
+      if (typeof r.charmEndUTC !== "number") r.charmEndUTC = null;
+      if (typeof r.charmAlerted !== "boolean") r.charmAlerted = false;
+      if (!isPlainObj(r.checks)) r.checks = {};
+      if (!isPlainObj(r.tickAt)) r.tickAt = {};
+      ["hasCharm"].concat(Object.keys(KEY_RESET)).forEach(function(k) {
+        if (typeof r.checks[k] !== "boolean") r.checks[k] = !!r.checks[k];
+      });
+    }
+
+    // 設定がおかしな値になってたらデフォルトに戻す
+    function fixSettings(st) {
+      var cfg = st.settings;
+      if (!(cfg.serverOffsetMin >= -720 && cfg.serverOffsetMin <= 840)) cfg.serverOffsetMin = DEFAULT_OFFSET_MIN;
+      cfg.serverOffsetMin = Math.round(cfg.serverOffsetMin);
+      if (!(cfg.resetMin >= 0 && cfg.resetMin <= 59)) cfg.resetMin = DEFAULT_RESET_MIN;
+      cfg.resetMin = Math.floor(cfg.resetMin);
+      ["light", "dark"].forEach(function(mode) {
+        if (!isPlainObj(cfg.colors[mode])) cfg.colors[mode] = {};
+        Object.keys(cfg.colors[mode]).forEach(function(k) {
+          var ok = ALL_COLOR_VARS.indexOf(k) !== -1 && /^#[0-9a-f]{6}$/i.test(cfg.colors[mode][k]);
+          if (!ok) delete cfg.colors[mode][k];
+        });
+      });
+    }
+
+    function loadData() {
+      var def = initState();
+      if (useCache) {
+        var saved = null;
+        try {
+          saved = localStorage.getItem(SAVE_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (!isPlainObj(parsed) || !Array.isArray(parsed.rows)) throw new Error("bad save");
+
+            // 番号が古いセーブは、念のため変換前のをバックアップしてから直す
+            var ver = parsed.dataVer || 0;
+            if (ver < DATA_VER) {
+              try { localStorage.setItem(SAVE_KEY + "_backup", saved); } catch (e2) {}
+              for (var v = ver + 1; v <= DATA_VER; v++) {
+                if (MIGRATIONS[v]) MIGRATIONS[v](parsed);
+              }
+              parsed.dataVer = DATA_VER;
+            }
+
+            // 並び順は保存してあるのを活かして、足りない列だけ後ろに足す
+            var order = Array.isArray(parsed.movableOrder) ? parsed.movableOrder.filter(function(k) {
+              return ALL_IDOU.some(function(c) { return c.key === k; });
+            }) : [];
+            ALL_IDOU.forEach(function(c) {
+              if (order.indexOf(c.key) === -1) order.push(c.key);
+            });
+            parsed.movableOrder = order;
+
+            var keepRows = parsed.rows;
+            fillDefaults(parsed, def);
+            parsed.rows = keepRows;
+            parsed.rows.forEach(fixRow);
+            fixSettings(parsed);
+            return migrateTicks(parsed);
+          }
+        } catch (e) {
+          // 壊れてたら上書きされる前に退避しとく
+          try { if (saved) localStorage.setItem(SAVE_KEY + "_corrupt", saved); } catch (e3) {}
+        }
+      }
+      return migrateTicks(def);
+    }
+
+    function saveData() {
+      if (!useCache) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    var state = loadData();
+
+    function applyView() {
+      applyColors();
+      applyLabels();
+
+      var darkBtn = document.getElementById("dark-mode-btn");
+      if (state.darkMode) {
+        document.body.classList.add("dark");
+        darkBtn.textContent = "Dark Mode: On";
+      } else {
+        document.body.classList.remove("dark");
+        darkBtn.textContent = "Dark Mode: Off";
+      }
+
+      var abyssBtn = document.getElementById("abyss-btn");
+      abyssBtn.textContent = "Abyss Mode: " + (state.abyssMode ? "On" : "Off");
+      abyssBtn.classList.toggle("active", state.abyssMode);
+      document.getElementById("abyss-tools").style.display = state.abyssMode ? "flex" : "none";
+      document.getElementById("abyss-all-btn").textContent = state.abyssShowAll ? "Show Abyss Only" : "Show All Columns";
+
+      document.getElementById("time-format-btn").textContent = state.use12Hour ? "Time: 12H (AM/PM)" : "Time: 24H";
+
+      var panel = document.getElementById("controls-panel");
+      var toggleBtn = document.getElementById("toggle-controls-btn");
+      if (state.controlsHidden) {
+        panel.classList.add("hidden");
+        toggleBtn.innerHTML = "Show Controls &#9660;";
+      } else {
+        panel.classList.remove("hidden");
+        toggleBtn.innerHTML = "Hide Controls &#9650;";
+      }
+    }
+
+    // Abyss Mode OFF → 通常の列だけ / ON → Abyssだけ (Show Allの時は全部)
+    function isColShown(c) {
+      if (!state.abyssMode) return !c.isAbyss;
+      if (state.abyssShowAll) return true;
+      return !!c.isAbyss;
+    }
+
+    function getCols() {
+      var cols = KOTEI_COLS.map(function(c) {
+        return { key: c.key, label: c.label, movable: false, isRevs: false };
+      });
+      state.movableOrder.forEach(function(key) {
+        var found = ALL_IDOU.find(function(m) { return m.key === key; });
+        if (found && isColShown(found)) {
+          cols.push({ key: found.key, label: found.label, movable: true, isRevs: !!found.isRevs, isAbyss: !!found.isAbyss });
+        }
+      });
+      cols.push({ key: "deleteCol", label: "", movable: false, isRevs: false, isDelete: true });
+      return cols;
+    }
+
+    function zero2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function fmtTime(ms) {
+      var sec = Math.max(0, Math.floor(ms / 1000));
+      var h = zero2(Math.floor(sec / 3600));
+      var m = zero2(Math.floor((sec % 3600) / 60));
+      var s = zero2(sec % 60);
+      return h + ":" + m + ":" + s;
+    }
+
+    function fmtClock(hours24, mins, secs, use12Hour) {
+      if (!use12Hour) {
+        return zero2(hours24) + ":" + zero2(mins) + ":" + zero2(secs);
+      }
+      var suffix = hours24 >= 12 ? "PM" : "AM";
+      var h12 = hours24 % 12;
+      if (h12 === 0) h12 = 12;
+      return zero2(h12) + ":" + zero2(mins) + ":" + zero2(secs) + " " + suffix;
+    }
+
+    function fmtNokori(totalMins) {
+      var h = Math.floor(totalMins / 60);
+      var m = totalMins % 60;
+      var parts = [];
+      if (h > 0) parts.push(h + " h");
+      if (m > 0 || parts.length === 0) parts.push(m + " mins");
+      return parts.join(" ");
+    }
+
+    function showToast(title, body) {
+      var container = document.getElementById("toast-container");
+      var toast = document.createElement("div");
+      toast.className = "toast";
+      var strong = document.createElement("strong");
+      strong.textContent = title;
+      var span = document.createElement("span");
+      span.textContent = body;
+      toast.appendChild(strong);
+      toast.appendChild(span);
+      container.appendChild(toast);
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 7000);
+    }
+
+    function notify(title, body) {
+      showToast(title, body);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body: body });
+        } catch (e) {}
+      }
+    }
+
+    function openKakunin(title, message, actionFn) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      kakuninFn = actionFn;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeKakunin() {
+      document.getElementById("confirm-modal").classList.remove("open");
+      kakuninFn = null;
+    }
+
+    // ヘッダークリックで並び替え。同じ列をもう一回押すと逆順
+    function sortBy(key) {
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir * -1;
+      } else {
+        state.sortKey = key;
+        state.sortDir = 1;
+      }
+
+      var dir = state.sortDir;
+      var now = Date.now();
+
+      state.rows.sort(function(a, b) {
+        if (key === "name" || key === "note") {
+          return a[key].localeCompare(b[key], undefined, { numeric: true, sensitivity: "base" }) * dir;
+        }
+        if (key === "timer") {
+          var aRem = (a.charmEndUTC && a.charmEndUTC > now) ? (a.charmEndUTC - now) : null;
+          var bRem = (b.charmEndUTC && b.charmEndUTC > now) ? (b.charmEndUTC - now) : null;
+          // タイマー無いキャラは常に下
+          if (aRem === null && bRem === null) return 0;
+          if (aRem === null) return 1;
+          if (bRem === null) return -1;
+          return (aRem - bRem) * dir;
+        }
+        var aVal = a.checks[key] ? 1 : 0;
+        var bVal = b.checks[key] ? 1 : 0;
+        return (bVal - aVal) * dir;
+      });
+
+      saveData();
+      renderAll();
+    }
+
+    function renderHead() {
+      var cols = getCols();
+      var colgroup = document.getElementById("col-group");
+      var headerRow = document.getElementById("header-row");
+      colgroup.innerHTML = "";
+      headerRow.innerHTML = "";
+
+      cols.forEach(function(col) {
+        var colEl = document.createElement("col");
+        var w = state.colWidths[col.key] || 80;
+        colEl.style.width = w + "px";
+        colgroup.appendChild(colEl);
+
+        var th = document.createElement("th");
+        if (col.isRevs) th.classList.add("revs-col-header");
+        if (col.isAbyss) th.classList.add("abyss-col-header");
+
+        if (!col.isDelete) {
+          var labelSpan = document.createElement("span");
+          labelSpan.textContent = col.label;
+          th.appendChild(labelSpan);
+
+          if (state.sortKey === col.key) {
+            var arrow = document.createElement("span");
+            arrow.className = "sort-indicator";
+            arrow.textContent = state.sortDir === 1 ? "▲" : "▼";
+            th.appendChild(arrow);
+          }
+
+          th.addEventListener("click", function(e) {
+            if (e.target.classList.contains("col-resizer")) return;
+            sortBy(col.key);
+          });
+
+          // 列幅のドラッグ変更
+          var resizer = document.createElement("div");
+          resizer.className = "col-resizer";
+          th.appendChild(resizer);
+
+          resizer.addEventListener("mousedown", function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var startX = e.pageX;
+            var startWidth = state.colWidths[col.key] || 80;
+            resizer.classList.add("resizing");
+
+            function onMouseMove(moveEv) {
+              var newW = Math.max(48, startWidth + (moveEv.pageX - startX));
+              state.colWidths[col.key] = newW;
+              colEl.style.width = newW + "px";
+            }
+
+            function onMouseUp() {
+              resizer.classList.remove("resizing");
+              document.removeEventListener("mousemove", onMouseMove);
+              document.removeEventListener("mouseup", onMouseUp);
+              saveData();
+            }
+
+            document.addEventListener("mousemove", onMouseMove);
+            document.addEventListener("mouseup", onMouseUp);
+          });
+        }
+
+        // Has Charmより右の列だけドラッグで入れ替えできる
+        if (col.movable) {
+          th.draggable = true;
+          th.title = "Click to sort • Drag to reorder column" + (col.isAbyss ? " • Resets " + fmtResetTimes(RESET_HOURS.abyss, " / ") + " (" + fmtOffset(state.settings.serverOffsetMin) + ")" : "");
+
+          th.addEventListener("dragstart", function(e) {
+            dragKey = col.key;
+            th.classList.add("dragging-col");
+            e.dataTransfer.effectAllowed = "move";
+          });
+
+          th.addEventListener("dragend", function() {
+            dragKey = null;
+            th.classList.remove("dragging-col");
+            var allTh = headerRow.querySelectorAll("th");
+            for (var i = 0; i < allTh.length; i++) {
+              allTh[i].classList.remove("drag-over-col");
+            }
+          });
+
+          th.addEventListener("dragover", function(e) {
+            if (!dragKey || dragKey === col.key) return;
+            e.preventDefault();
+            th.classList.add("drag-over-col");
+          });
+
+          th.addEventListener("dragleave", function() {
+            th.classList.remove("drag-over-col");
+          });
+
+          th.addEventListener("drop", function(e) {
+            e.preventDefault();
+            th.classList.remove("drag-over-col");
+            if (!dragKey || dragKey === col.key) return;
+            var fromIdx = state.movableOrder.indexOf(dragKey);
+            var toIdx = state.movableOrder.indexOf(col.key);
+            if (fromIdx !== -1 && toIdx !== -1) {
+              state.movableOrder.splice(fromIdx, 1);
+              state.movableOrder.splice(toIdx, 0, dragKey);
+              saveData();
+              renderAll();
+            }
+          });
+        }
+
+        headerRow.appendChild(th);
+      });
+    }
+
+    function renderBody() {
+      var cols = getCols();
+      var tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+
+      var shown = 0;
+
+      state.rows.forEach(function(row, rowIdx) {
+        // 検索中は合わないキャラを飛ばす。rowIdxは元のままだからズレない
+        if (searchWord && (row.name + " " + row.note).toLowerCase().indexOf(searchWord) === -1) return;
+        shown++;
+
+        var tr = document.createElement("tr");
+
+        cols.forEach(function(col) {
+          var td = document.createElement("td");
+
+          if (col.key === "name") {
+            var nameIn = document.createElement("input");
+            nameIn.type = "text";
+            nameIn.className = "cell-input";
+            nameIn.value = row.name;
+            nameIn.addEventListener("change", function(e) {
+              state.rows[rowIdx].name = e.target.value;
+              saveData();
+            });
+            td.appendChild(nameIn);
+          } else if (col.key === "note") {
+            var noteIn = document.createElement("input");
+            noteIn.type = "text";
+            noteIn.className = "cell-input";
+            noteIn.value = row.note;
+            noteIn.addEventListener("change", function(e) {
+              state.rows[rowIdx].note = e.target.value;
+              saveData();
+            });
+            td.appendChild(noteIn);
+          } else if (col.key === "timer") {
+            td.className = "timer-cell";
+            td.id = "timer-" + row.id;
+            td.title = "Click to set/edit timer";
+            td.addEventListener("click", function() { openTimerModal(rowIdx); });
+          } else if (col.isDelete) {
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "del-btn";
+            delBtn.textContent = "✕";
+            delBtn.title = "Remove character";
+            delBtn.addEventListener("click", function() {
+              state.rows.splice(rowIdx, 1);
+              saveData();
+              renderBody();
+            });
+            td.appendChild(delBtn);
+          } else {
+            if (col.isRevs) td.classList.add("revs-cell");
+            if (col.isAbyss) td.classList.add("abyss-cell");
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = !!row.checks[col.key];
+            cb.addEventListener("change", function(e) {
+              var isChecked = e.target.checked;
+              state.rows[rowIdx].checks[col.key] = isChecked;
+              // リセット対象の列は、いつチェックしたかも覚えとく
+              if (KEY_RESET[col.key]) {
+                var tk = state.rows[rowIdx].tickAt || (state.rows[rowIdx].tickAt = {});
+                if (isChecked) tk[col.key] = Date.now();
+                else delete tk[col.key];
+              }
+              if (col.key === "hasCharm") {
+                if (isChecked) {
+                  state.rows[rowIdx].charmEndUTC = Date.now() + HOUR24_MS;
+                  state.rows[rowIdx].charmAlerted = false;
+                } else {
+                  state.rows[rowIdx].charmEndUTC = null;
+                  state.rows[rowIdx].charmAlerted = false;
+                }
+                tick();
+              }
+              saveData();
+            });
+            td.appendChild(cb);
+          }
+
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      if (shown === 0 && state.rows.length > 0) {
+        var emptyTr = document.createElement("tr");
+        emptyTr.className = "empty-row";
+        var emptyTd = document.createElement("td");
+        emptyTd.colSpan = cols.length;
+        emptyTd.textContent = 'No characters match "' + searchWord + '"';
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+
+      document.getElementById("row-count").textContent = searchWord
+        ? "Showing " + shown + " of " + state.rows.length
+        : state.rows.length + (state.rows.length === 1 ? " character" : " characters");
+
+      tick();
+    }
+
+    function renderAll() {
+      renderHead();
+      renderBody();
+    }
+
+    function tick() {
+      var nowLocal = new Date();
+      document.getElementById("local-clock").textContent = fmtClock(
+        nowLocal.getHours(), nowLocal.getMinutes(), nowLocal.getSeconds(), state.use12Hour
+      );
+
+      var serverNow = getServerNow();
+      document.getElementById("server-clock").textContent = fmtClock(
+        serverNow.getUTCHours(), serverNow.getUTCMinutes(), serverNow.getUTCSeconds(), state.use12Hour
+      );
+
+      // 次のリセットまであと何秒か
+      var now = Date.now();
+      var nextDaily = nextResetMs(RESET_HOURS.daily, now);
+      var nextRevs = nextResetMs(RESET_HOURS.revs, now);
+      var dailyNokori = nextDaily - now;
+      var revsNokori = nextRevs - now;
+      document.getElementById("daily-countdown").textContent = fmtTime(dailyNokori);
+      document.getElementById("revs-countdown").textContent = fmtTime(revsNokori);
+      document.getElementById("abyss-countdown").textContent = fmtTime(nextResetMs(RESET_HOURS.abyss, now) - now);
+
+      // 通知は「次のリセット時刻」をIDにして、1サイクルに1回だけ鳴らす
+      var dailyId = String(nextDaily);
+      var revsId = String(nextRevs);
+
+      var needSave = false;
+      var needRender = false;
+
+      // 自動リセット (デイリー / REVS / Abyss まとめて)
+      if (sweepResets()) {
+        needSave = true;
+        needRender = true;
+      }
+
+      // リセット前の通知
+      if (state.notif.dailyEnabled && state.notif.alertedDailyCycle !== dailyId) {
+        var dailyLimitMs = state.notif.dailyMins * 60 * 1000;
+        if (dailyNokori > 0 && dailyNokori <= dailyLimitMs) {
+          state.notif.alertedDailyCycle = dailyId;
+          needSave = true;
+          notify(
+            "Daily Reset Approaching",
+            fmtNokori(state.notif.dailyMins) + " until Daily Reset (" + fmtResetTimes(RESET_HOURS.daily, " / ") + " " + fmtOffset(state.settings.serverOffsetMin) + ")"
+          );
+        }
+      }
+
+      if (state.notif.revsEnabled && state.notif.alertedRevsCycle !== revsId) {
+        var revsLimitMs = state.notif.revsMins * 60 * 1000;
+        if (revsNokori > 0 && revsNokori <= revsLimitMs) {
+          state.notif.alertedRevsCycle = revsId;
+          needSave = true;
+          notify(
+            "REVS / AMT Reset Approaching",
+            fmtNokori(state.notif.revsMins) + " until REVS / REV (AMT) Reset"
+          );
+        }
+      }
+
+      // チャームの残り時間更新、もうすぐ切れるなら通知
+      var charmLimitMin = (state.notif.charmHours * 60) + state.notif.charmMins;
+      var charmLimitMs = charmLimitMin * 60 * 1000;
+
+      state.rows.forEach(function(row) {
+        var cell = document.getElementById("timer-" + row.id);
+        if (row.charmEndUTC && row.charmEndUTC > now) {
+          var nokoriMs = row.charmEndUTC - now;
+          if (cell) {
+            var pillClass = nokoriMs <= 3600 * 1000 ? "timer-pill low" : "timer-pill";
+            cell.innerHTML = '<span class="' + pillClass + '">' + fmtTime(nokoriMs) + "</span>";
+          }
+          if (state.notif.charmEnabled && !row.charmAlerted && charmLimitMs > 0 && nokoriMs <= charmLimitMs) {
+            row.charmAlerted = true;
+            needSave = true;
+            notify(
+              "Charm Running Out",
+              fmtNokori(charmLimitMin) + ' left on charms for "' + row.name + '"'
+            );
+          }
+        } else {
+          if (row.charmEndUTC && row.charmEndUTC <= now) {
+            row.charmEndUTC = null;
+            row.charmAlerted = false;
+            row.checks.hasCharm = false;
+            needSave = true;
+            needRender = true;
+          }
+          if (cell) {
+            cell.innerHTML = '<span class="timer-empty">--:--:--</span>';
+          }
+        }
+      });
+
+      if (needSave) saveData();
+      if (needRender) renderBody();
+
+      // 設定を開いてる間は「次のリセット」の表示も動かす
+      if (document.getElementById("settings-modal").classList.contains("open")) updateServerPreview();
+    }
+
+    // ---- タイマーのモーダル ----
+    function openTimerModal(index) {
+      editIdx = index;
+      var row = state.rows[index];
+      document.getElementById("modal-title").textContent = "Charm Timer: " + row.name;
+      var input = document.getElementById("timer-input");
+      input.value = (row.charmEndUTC && row.charmEndUTC > Date.now())
+        ? fmtTime(row.charmEndUTC - Date.now())
+        : "";
+      document.getElementById("timer-modal").classList.add("open");
+      setTimeout(function() { input.focus(); }, 50);
+    }
+
+    function closeTimerModal() {
+      document.getElementById("timer-modal").classList.remove("open");
+      editIdx = null;
+    }
+
+    function saveTimerModal() {
+      if (editIdx === null) return;
+      var trimmed = document.getElementById("timer-input").value.trim();
+
+      if (!trimmed) {
+        state.rows[editIdx].charmEndUTC = null;
+        state.rows[editIdx].charmAlerted = false;
+        state.rows[editIdx].checks.hasCharm = false;
+      } else if (trimmed.indexOf(":") !== -1) {
+        // 13:54:28 みたいな書き方
+        var parts = trimmed.split(":");
+        var h = Number(parts[0]) || 0;
+        var m = Number(parts[1]) || 0;
+        var s = Number(parts[2]) || 0;
+        var ms = (h * 3600 + m * 60 + s) * 1000;
+        state.rows[editIdx].charmEndUTC = ms > 0 ? (Date.now() + ms) : null;
+        state.rows[editIdx].charmAlerted = false;
+        state.rows[editIdx].checks.hasCharm = ms > 0;
+      } else if (!isNaN(parseFloat(trimmed))) {
+        // 24 とか時間だけ入れたとき
+        var hMs = parseFloat(trimmed) * 3600 * 1000;
+        state.rows[editIdx].charmEndUTC = hMs > 0 ? (Date.now() + hMs) : null;
+        state.rows[editIdx].charmAlerted = false;
+        state.rows[editIdx].checks.hasCharm = hMs > 0;
+      }
+
+      saveData();
+      closeTimerModal();
+      renderBody();
+    }
+
+    // ---- 通知のモーダル ----
+    function openNotifModal() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+      document.getElementById("notif-charm-enabled").checked = !!state.notif.charmEnabled;
+      document.getElementById("notif-charm-hours").value = state.notif.charmHours;
+      document.getElementById("notif-charm-mins").value = state.notif.charmMins;
+      document.getElementById("notif-daily-enabled").checked = !!state.notif.dailyEnabled;
+      document.getElementById("notif-daily-mins").value = state.notif.dailyMins;
+      document.getElementById("notif-revs-enabled").checked = !!state.notif.revsEnabled;
+      document.getElementById("notif-revs-mins").value = state.notif.revsMins;
+      document.getElementById("notif-modal").classList.add("open");
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notif-modal").classList.remove("open");
+    }
+
+    function saveNotifModal() {
+      state.notif.charmEnabled = document.getElementById("notif-charm-enabled").checked;
+      state.notif.charmHours = Math.max(0, parseInt(document.getElementById("notif-charm-hours").value, 10) || 0);
+      state.notif.charmMins = Math.max(0, parseInt(document.getElementById("notif-charm-mins").value, 10) || 0);
+      state.notif.dailyEnabled = document.getElementById("notif-daily-enabled").checked;
+      state.notif.dailyMins = Math.max(1, parseInt(document.getElementById("notif-daily-mins").value, 10) || 15);
+      state.notif.revsEnabled = document.getElementById("notif-revs-enabled").checked;
+      state.notif.revsMins = Math.max(1, parseInt(document.getElementById("notif-revs-mins").value, 10) || 15);
+
+      state.rows.forEach(function(r) { r.charmAlerted = false; });
+      state.notif.alertedDailyCycle = "";
+      state.notif.alertedRevsCycle = "";
+
+      saveData();
+      closeNotifModal();
+      showToast("Settings Saved", "Notification timers updated.");
+    }
+
+    // ================= 設定 (サーバー時間 / 色) =================
+
+    // UTC+5:30 みたいな表示にする
+    function fmtOffset(min) {
+      var sign = min < 0 ? "-" : "+";
+      var a = Math.abs(min);
+      var h = Math.floor(a / 60);
+      var m = a % 60;
+      return "UTC" + sign + h + (m ? ":" + zero2(m) : "");
+    }
+
+    // [6, 18] → "06:02 & 18:02" (分はsettingsの値)
+    function fmtResetTimes(hours, sep) {
+      return hours.map(function(h) { return zero2(h) + ":" + zero2(resetMin()); }).join(sep);
+    }
+
+    // 時計カードとかのラベルをサーバー時間の設定に合わせる
+    function applyLabels() {
+      var off = fmtOffset(state.settings.serverOffsetMin);
+      var dailyText = fmtResetTimes(RESET_HOURS.daily, " / ") + " " + off;
+      document.getElementById("server-label").textContent = "Server Time (" + off + ")";
+      document.getElementById("daily-label").textContent = "Daily Reset (" + dailyText + ")";
+      document.getElementById("revs-label").textContent = "REVS / AMT (" + fmtResetTimes(RESET_HOURS.revs, " & ") + ")";
+      document.getElementById("abyss-label").textContent = "Abyss (" + fmtResetTimes(RESET_HOURS.abyss, " / ") + ")";
+      document.getElementById("notif-daily-text").textContent = "Notify before Daily Reset (" + dailyText + ")";
+    }
+
+    // ---- 色の計算 ----
+    function hexToRgb(hex) {
+      var h = hex.replace("#", "");
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(function(x) {
+        var t = Math.round(Math.max(0, Math.min(255, x))).toString(16);
+        return t.length < 2 ? "0" + t : t;
+      }).join("");
+    }
+
+    // a と b を混ぜる。t=0 で a、t=1 で b
+    function mixHex(a, b, t) {
+      var x = hexToRgb(a);
+      var y = hexToRgb(b);
+      return rgbToHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t);
+    }
+
+    // h: 0-360, s/v: 0-1
+    function hsvToRgb(h, s, v) {
+      var c = v * s;
+      var hh = (h % 360) / 60;
+      var x = c * (1 - Math.abs(hh % 2 - 1));
+      var m = v - c;
+      var r = 0, g = 0, b = 0;
+      if (hh < 1) { r = c; g = x; }
+      else if (hh < 2) { r = x; g = c; }
+      else if (hh < 3) { g = c; b = x; }
+      else if (hh < 4) { g = x; b = c; }
+      else if (hh < 5) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      var max = Math.max(r, g, b);
+      var min = Math.min(r, g, b);
+      var d = max - min;
+      var h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      return { h: h, s: max === 0 ? 0 : d / max, v: max };
+    }
+
+    // 入力された文字を #rrggbb にする。ダメならnull ("f80" みたいな3桁もOK)
+    function cleanHex(str) {
+      var t = String(str).trim().replace(/^#/, "");
+      if (/^[0-9a-f]{3}$/i.test(t)) {
+        t = t.split("").map(function(c) { return c + c; }).join("");
+      }
+      return /^[0-9a-f]{6}$/i.test(t) ? "#" + t.toLowerCase() : null;
+    }
+
+    function currentMode() {
+      return state.darkMode ? "dark" : "light";
+    }
+
+    // 変えた色をbodyのstyleに反映する。変えてない色はCSSのまま。
+    // 背景の濃淡とかhover色は、変えた色から混ぜて作る
+    function applyColors() {
+      var body = document.body;
+      ALL_COLOR_VARS.forEach(function(v) { body.style.removeProperty(v); });
+
+      var mode = currentMode();
+      var mine = state.settings.colors[mode];
+      if (!mine || Object.keys(mine).length === 0) return;
+
+      var def = DEFAULT_COLORS[mode];
+      var dark = mode === "dark";
+      function pick(k) { return mine[k] || def[k]; }
+
+      var out = {};
+      Object.keys(mine).forEach(function(k) { out[k] = mine[k]; });
+
+      if (mine["--bg-surface"] || mine["--bg-body"] || mine["--text-main"]) {
+        var surf = pick("--bg-surface");
+        out["--bg-sticky"] = surf;
+        out["--bg-muted"] = mixHex(surf, pick("--bg-body"), 0.5);
+        out["--bg-sticky-even"] = mixHex(surf, pick("--bg-body"), 0.35);
+        out["--bg-hover"] = mixHex(surf, pick("--text-main"), 0.05);
+      }
+      if (mine["--border"] || mine["--text-muted"]) {
+        out["--border-strong"] = mixHex(pick("--border"), pick("--text-muted"), 0.5);
+      }
+      if (mine["--primary"]) {
+        out["--primary-hover"] = dark ? mixHex(pick("--primary"), "#ffffff", 0.2) : mixHex(pick("--primary"), "#000000", 0.15);
+      }
+
+      // 色つきの薄い背景/枠は、アクセント色を土台の色と混ぜて作る
+      [
+        ["--purple", "--purple-bg", "--purple-border"],
+        ["--abyss", "--abyss-bg", "--abyss-border"],
+        ["--success", "--success-bg", null],
+        ["--danger", "--danger-bg", null]
+      ].forEach(function(t) {
+        if (mine[t[0]] || mine["--bg-surface"]) {
+          out[t[1]] = mixHex(pick("--bg-surface"), pick(t[0]), dark ? 0.2 : 0.08);
+          if (t[2]) out[t[2]] = mixHex(pick("--bg-surface"), pick(t[0]), dark ? 0.45 : 0.3);
+        }
+      });
+
+      Object.keys(out).forEach(function(k) { body.style.setProperty(k, out[k]); });
+    }
+
+    // ---- サーバー時間の設定 ----
+    function fillOffsetSelect() {
+      var sel = document.getElementById("set-offset");
+      var list = [];
+      for (var m = -720; m <= 840; m += 30) list.push(m);
+      [345, 525, 765].forEach(function(m) { list.push(m); });   // +5:45 +8:45 +12:45
+      list.sort(function(a, b) { return a - b; });
+      list.forEach(function(m) {
+        var o = document.createElement("option");
+        o.value = m;
+        o.textContent = fmtOffset(m) + (m === DEFAULT_OFFSET_MIN ? " (default)" : "");
+        sel.appendChild(o);
+      });
+    }
+
+    function updateServerPreview() {
+      var sv = getServerNow();
+      var now = Date.now();
+      var nx = new Date(nextResetMs(RESET_HOURS.daily, now));
+      var box = document.getElementById("set-server-preview");
+      box.innerHTML = "";
+      [
+        "Server time now: " + fmtClock(sv.getUTCHours(), sv.getUTCMinutes(), sv.getUTCSeconds(), state.use12Hour) + " (" + fmtOffset(state.settings.serverOffsetMin) + ")",
+        "Daily " + fmtResetTimes(RESET_HOURS.daily, " / ") + "  \u2022  REVS " + fmtResetTimes(RESET_HOURS.revs, " & ") + "  \u2022  Abyss " + fmtResetTimes(RESET_HOURS.abyss, " / "),
+        "Next daily reset: " + fmtClock(nx.getHours(), nx.getMinutes(), nx.getSeconds(), state.use12Hour) + " your time (in " + fmtTime(nx.getTime() - now) + ")"
+      ].forEach(function(line) {
+        var d = document.createElement("div");
+        d.textContent = line;
+        box.appendChild(d);
+      });
+    }
+
+    // 設定を変えたらラベル・リセット判定・表示を全部やり直す
+    function serverSettingsChanged() {
+      saveData();
+      applyLabels();
+      renderAll();
+      updateServerPreview();
+    }
+
+    // ---- 色の設定画面 ----
+    var editMode = "light";   // 今どっちのテーマの色をいじってるか
+    var pickKey = null;       // 選んでる色(CSS変数の名前)
+    var pickHsv = { h: 0, s: 0, v: 1 };
+    var WHEEL_SIZE = 168;
+    var wheelCv = document.getElementById("wheel");
+    var wheelWrap = document.getElementById("wheel-wrap");
+    var wheelDot = document.getElementById("wheel-dot");
+    var wheelHeld = false;
+
+    function colorOf(key) {
+      return state.settings.colors[editMode][key] || DEFAULT_COLORS[editMode][key];
+    }
+
+    function renderColorList() {
+      var list = document.getElementById("color-list");
+      list.innerHTML = "";
+      COLOR_DEFS.forEach(function(def) {
+        var row = document.createElement("div");
+        row.className = "color-row";
+        row.setAttribute("data-key", def.key);
+
+        var pickBtn = document.createElement("button");
+        pickBtn.type = "button";
+        pickBtn.className = "color-pick";
+        var sw = document.createElement("span");
+        sw.className = "color-swatch";
+        var nm = document.createElement("span");
+        nm.className = "color-name";
+        nm.textContent = def.label;
+        var hx = document.createElement("span");
+        hx.className = "color-hex";
+        pickBtn.appendChild(sw);
+        pickBtn.appendChild(nm);
+        pickBtn.appendChild(hx);
+        pickBtn.addEventListener("click", function() { selectColor(def.key); });
+
+        var rst = document.createElement("button");
+        rst.type = "button";
+        rst.className = "color-reset";
+        rst.title = "Reset to default";
+        rst.setAttribute("aria-label", "Reset " + def.label);
+        rst.innerHTML = "&#8634;";
+        rst.addEventListener("click", function() {
+          delete state.settings.colors[editMode][def.key];
+          colorsChanged(true);
+          if (pickKey === def.key) loadPicker(colorOf(def.key));
+        });
+
+        row.appendChild(pickBtn);
+        row.appendChild(rst);
+        list.appendChild(row);
+      });
+      refreshColorList();
+    }
+
+    // スウォッチと16進の表示だけ更新 (リストを作り直さない)
+    function refreshColorList() {
+      var rows = document.getElementById("color-list").children;
+      for (var i = 0; i < rows.length; i++) {
+        var key = rows[i].getAttribute("data-key");
+        var hex = colorOf(key);
+        rows[i].querySelector(".color-swatch").style.background = hex;
+        rows[i].querySelector(".color-hex").textContent = hex;
+        rows[i].classList.toggle("changed", !!state.settings.colors[editMode][key]);
+        rows[i].classList.toggle("selected", key === pickKey);
+      }
+    }
+
+    function colorsChanged(save) {
+      if (editMode === currentMode()) applyColors();
+      refreshColorList();
+      if (save) saveData();
+    }
+
+    function selectColor(key) {
+      pickKey = key;
+      loadPicker(colorOf(key));
+      refreshColorList();
+    }
+
+    function loadPicker(hex) {
+      var rgb = hexToRgb(hex);
+      pickHsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+      refreshPicker(false);
+    }
+
+    // ホイールを描く。色相は角度、彩度は中心からの距離、明るさはスライダー
+    function drawWheel() {
+      var dpr = window.devicePixelRatio || 1;
+      var size = Math.round(WHEEL_SIZE * dpr);
+      if (wheelCv.width !== size) {
+        wheelCv.width = size;
+        wheelCv.height = size;
+      }
+      var ctx = wheelCv.getContext("2d");
+      if (!ctx) return;
+      var img = ctx.createImageData(size, size);
+      var r0 = size / 2;
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          var dx = x + 0.5 - r0;
+          var dy = y + 0.5 - r0;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          var i = (y * size + x) * 4;
+          if (d > r0) continue;
+          var h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+          var rgb = hsvToRgb(h, d / r0, pickHsv.v);
+          img.data[i] = rgb[0];
+          img.data[i + 1] = rgb[1];
+          img.data[i + 2] = rgb[2];
+          img.data[i + 3] = d > r0 - 1 ? (r0 - d) * 255 : 255;   // ふちだけ少しぼかす
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // skipHex=true の時は16進の入力欄をいじらない (打ってる最中に書き換えないため)
+    function refreshPicker(skipHex) {
+      drawWheel();
+
+      var ang = pickHsv.h * Math.PI / 180;
+      var rad = pickHsv.s * WHEEL_SIZE / 2;
+      wheelDot.style.left = (WHEEL_SIZE / 2 + Math.cos(ang) * rad) + "px";
+      wheelDot.style.top = (WHEEL_SIZE / 2 + Math.sin(ang) * rad) + "px";
+
+      var full = hsvToRgb(pickHsv.h, pickHsv.s, 1);
+      var slider = document.getElementById("val-slider");
+      slider.value = Math.round(pickHsv.v * 100);
+      slider.style.background = "linear-gradient(to right, #000000, " + rgbToHex(full[0], full[1], full[2]) + ")";
+
+      var now = hsvToRgb(pickHsv.h, pickHsv.s, pickHsv.v);
+      var hex = rgbToHex(now[0], now[1], now[2]);
+      document.getElementById("pick-preview").style.background = hex;
+      if (!skipHex) document.getElementById("pick-hex").value = hex;
+    }
+
+    // ホイール/スライダーを触った時
+    function pickMoved(save) {
+      var rgb = hsvToRgb(pickHsv.h, pickHsv.s, pickHsv.v);
+      state.settings.colors[editMode][pickKey] = rgbToHex(rgb[0], rgb[1], rgb[2]);
+      refreshPicker(false);
+      colorsChanged(save);
+    }
+
+    function wheelFromEvent(e) {
+      var rect = wheelWrap.getBoundingClientRect();
+      var R = rect.width / 2;
+      var dx = e.clientX - (rect.left + R);
+      var dy = e.clientY - (rect.top + rect.height / 2);
+      pickHsv.h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+      pickHsv.s = R > 0 ? Math.min(Math.sqrt(dx * dx + dy * dy), R) / R : 0;
+      pickMoved(false);
+    }
+
+    function showEditMode() {
+      var btns = document.getElementById("theme-seg").children;
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("on", btns[i].getAttribute("data-mode") === editMode);
+      }
+      var hint = document.getElementById("color-hint");
+      if (editMode === currentMode()) {
+        hint.textContent = "Pick a color, then use the wheel. Changes show up right away and are saved.";
+      } else {
+        hint.textContent = "You're editing the " + editMode + " theme. Switch " + (editMode === "dark" ? "Dark Mode on" : "Dark Mode off") + " to see it live.";
+      }
+      renderColorList();
+      selectColor(pickKey || COLOR_DEFS[0].key);
+    }
+
+    function openSettings() {
+      document.getElementById("set-offset").value = state.settings.serverOffsetMin;
+      document.getElementById("set-resetmin").value = state.settings.resetMin;
+      editMode = currentMode();
+      showEditMode();
+      updateServerPreview();
+      document.getElementById("settings-modal").classList.add("open");
+    }
+
+    function closeSettings() {
+      document.getElementById("settings-modal").classList.remove("open");
+      saveData();
+    }
+
+    // ---- ボタンのイベント ----
+    document.getElementById("toggle-controls-btn").addEventListener("click", function() {
+      state.controlsHidden = !state.controlsHidden;
+      saveData();
+      applyView();
+    });
+
+    document.getElementById("time-format-btn").addEventListener("click", function() {
+      state.use12Hour = !state.use12Hour;
+      saveData();
+      applyView();
+      tick();
+    });
+
+    document.getElementById("dark-mode-btn").addEventListener("click", function() {
+      state.darkMode = !state.darkMode;
+      saveData();
+      applyView();
+    });
+
+    function addChara() {
+      var input = document.getElementById("new-char-input");
+      var name = input.value.trim() || ("Character " + (state.rows.length + 1));
+      state.rows.push({
+        id: "r_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name: name,
+        note: "",
+        charmEndUTC: null,
+        charmAlerted: false,
+        checks: { hasCharm: false, ntl: false, tlp: false, aqua: false, landing: false, gaia: false, nzk: false, revs: false, revAmt: false }
+      });
+      input.value = "";
+      saveData();
+      renderBody();
+    }
+
+    document.getElementById("add-char-btn").addEventListener("click", addChara);
+    document.getElementById("new-char-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") addChara();
+    });
+
+    document.getElementById("uncheck-dailies-btn").addEventListener("click", function() {
+      openKakunin(
+        "Uncheck All Dailies?",
+        "Are you sure you want to uncheck all Dailies (NTL through NZK) for every character?",
+        function() {
+          state.rows.forEach(function(r) {
+            DAILY_KEYS.forEach(function(k) { r.checks[k] = false; });
+          });
+          saveData();
+          renderBody();
+        }
+      );
+    });
+
+    document.getElementById("abyss-btn").addEventListener("click", function() {
+      state.abyssMode = !state.abyssMode;
+      saveData();
+      applyView();
+      renderAll();
+    });
+
+    document.getElementById("abyss-all-btn").addEventListener("click", function() {
+      state.abyssShowAll = !state.abyssShowAll;
+      saveData();
+      applyView();
+      renderAll();
+    });
+
+    // 列の並びと幅を最初の状態に戻す
+    document.getElementById("reset-cols-btn").addEventListener("click", function() {
+      state.movableOrder = ALL_IDOU.map(function(c) { return c.key; });
+      state.colWidths = defaultWidths();
+      saveData();
+      renderAll();
+      showToast("Columns Reset", "Column order and widths are back to default.");
+    });
+
+    document.getElementById("uncheck-abyss-btn").addEventListener("click", function() {
+      openKakunin(
+        "Uncheck All Abyss?",
+        "Are you sure you want to uncheck all Abyss boxes (Avarice through Infernal) for every character?",
+        function() {
+          state.rows.forEach(function(r) {
+            ABYSS_KEYS.forEach(function(k) { r.checks[k] = false; });
+          });
+          saveData();
+          renderBody();
+        }
+      );
+    });
+
+    document.getElementById("uncheck-revs-btn").addEventListener("click", function() {
+      openKakunin(
+        "Uncheck All REVS / AMT?",
+        "Are you sure you want to uncheck all REVS and REV (AMT) boxes for every character?",
+        function() {
+          state.rows.forEach(function(r) {
+            REVS_KEYS.forEach(function(k) { r.checks[k] = false; });
+          });
+          saveData();
+          renderBody();
+        }
+      );
+    });
+
+    document.getElementById("confirm-cancel-btn").addEventListener("click", closeKakunin);
+    document.getElementById("confirm-ok-btn").addEventListener("click", function() {
+      if (typeof kakuninFn === "function") {
+        kakuninFn();
+      }
+      closeKakunin();
+    });
+    document.getElementById("confirm-modal").addEventListener("click", function(e) {
+      if (e.target.id === "confirm-modal") closeKakunin();
+    });
+
+    document.getElementById("notif-btn").addEventListener("click", openNotifModal);
+    document.getElementById("notif-cancel-btn").addEventListener("click", closeNotifModal);
+    document.getElementById("notif-save-btn").addEventListener("click", saveNotifModal);
+    document.getElementById("notif-test-btn").addEventListener("click", function() {
+      var h = Math.max(0, parseInt(document.getElementById("notif-charm-hours").value, 10) || 0);
+      var m = Math.max(0, parseInt(document.getElementById("notif-charm-mins").value, 10) || 0);
+      var testName = state.rows.length > 0 ? state.rows[0].name : "\u3086\u30fc\u3053\u3053\u306b\u3042\u308a\uff01";
+      notify(
+        "Test Charm Notification",
+        fmtNokori(h * 60 + m) + ' left on charms for "' + testName + '"'
+      );
+    });
+    document.getElementById("notif-modal").addEventListener("click", function(e) {
+      if (e.target.id === "notif-modal") closeNotifModal();
+    });
+
+    document.getElementById("modal-clear-btn").addEventListener("click", function() {
+      if (editIdx !== null) {
+        state.rows[editIdx].charmEndUTC = null;
+        state.rows[editIdx].charmAlerted = false;
+        state.rows[editIdx].checks.hasCharm = false;
+        saveData();
+        closeTimerModal();
+        renderBody();
+      }
+    });
+    document.getElementById("modal-cancel-btn").addEventListener("click", closeTimerModal);
+    document.getElementById("modal-save-btn").addEventListener("click", saveTimerModal);
+    document.getElementById("timer-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") saveTimerModal();
+    });
+    document.getElementById("timer-modal").addEventListener("click", function(e) {
+      if (e.target.id === "timer-modal") closeTimerModal();
+    });
+
+    document.getElementById("settings-btn").addEventListener("click", openSettings);
+    document.getElementById("settings-close").addEventListener("click", closeSettings);
+    document.getElementById("settings-modal").addEventListener("click", function(e) {
+      if (e.target.id === "settings-modal") closeSettings();
+    });
+
+    document.getElementById("set-offset").addEventListener("change", function(e) {
+      state.settings.serverOffsetMin = parseInt(e.target.value, 10);
+      serverSettingsChanged();
+    });
+
+    document.getElementById("set-resetmin").addEventListener("change", function(e) {
+      var v = parseInt(e.target.value, 10);
+      if (isNaN(v)) v = DEFAULT_RESET_MIN;
+      v = Math.max(0, Math.min(59, v));
+      e.target.value = v;
+      state.settings.resetMin = v;
+      serverSettingsChanged();
+    });
+
+    document.getElementById("set-server-reset").addEventListener("click", function() {
+      state.settings.serverOffsetMin = DEFAULT_OFFSET_MIN;
+      state.settings.resetMin = DEFAULT_RESET_MIN;
+      document.getElementById("set-offset").value = DEFAULT_OFFSET_MIN;
+      document.getElementById("set-resetmin").value = DEFAULT_RESET_MIN;
+      serverSettingsChanged();
+    });
+
+    document.getElementById("theme-seg").addEventListener("click", function(e) {
+      var mode = e.target.getAttribute("data-mode");
+      if (!mode) return;
+      editMode = mode;
+      showEditMode();
+    });
+
+    // ホイールは指でもマウスでも動くようにpointerイベントで
+    wheelWrap.addEventListener("pointerdown", function(e) {
+      wheelHeld = true;
+      try { wheelWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      wheelFromEvent(e);
+    });
+    wheelWrap.addEventListener("pointermove", function(e) {
+      if (wheelHeld) wheelFromEvent(e);
+    });
+    function wheelRelease() {
+      if (!wheelHeld) return;
+      wheelHeld = false;
+      saveData();
+    }
+    wheelWrap.addEventListener("pointerup", wheelRelease);
+    wheelWrap.addEventListener("pointercancel", wheelRelease);
+
+    var valSlider = document.getElementById("val-slider");
+    valSlider.addEventListener("input", function() {
+      pickHsv.v = parseInt(valSlider.value, 10) / 100;
+      pickMoved(false);
+    });
+    valSlider.addEventListener("change", saveData);
+
+    var hexInput = document.getElementById("pick-hex");
+    hexInput.addEventListener("input", function() {
+      var hex = cleanHex(hexInput.value);
+      if (!hex) return;
+      var rgb = hexToRgb(hex);
+      pickHsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+      state.settings.colors[editMode][pickKey] = hex;
+      refreshPicker(true);
+      colorsChanged(false);
+    });
+    hexInput.addEventListener("change", function() {
+      var hex = cleanHex(hexInput.value);
+      hexInput.value = hex || colorOf(pickKey);
+      saveData();
+    });
+
+    document.getElementById("pick-reset").addEventListener("click", function() {
+      delete state.settings.colors[editMode][pickKey];
+      colorsChanged(true);
+      loadPicker(colorOf(pickKey));
+    });
+
+    document.getElementById("colors-reset-all").addEventListener("click", function() {
+      state.settings.colors[editMode] = {};
+      colorsChanged(true);
+      loadPicker(colorOf(pickKey));
+    });
+
+    // 検索。Escで消える
+    var searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", function() {
+      searchWord = searchInput.value.trim().toLowerCase();
+      renderBody();
+    });
+    searchInput.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && searchInput.value) {
+        searchInput.value = "";
+        searchWord = "";
+        renderBody();
+        e.stopPropagation();
+      }
+    });
+
+    // キーボード: / で検索へ、Escで開いてるモーダルを閉じる
+    document.addEventListener("keydown", function(e) {
+      var tag = e.target && e.target.tagName;
+      var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        searchInput.focus();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (document.getElementById("settings-modal").classList.contains("open")) closeSettings();
+        else if (document.getElementById("confirm-modal").classList.contains("open")) closeKakunin();
+        else if (document.getElementById("notif-modal").classList.contains("open")) closeNotifModal();
+        else if (document.getElementById("timer-modal").classList.contains("open")) closeTimerModal();
+      }
+    });
+
+    fillOffsetSelect();
+
+    // タブ放置してた後に戻ってきた時もすぐリセット判定したい
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) tick();
+    });
+
+    applyView();
+    renderAll();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
