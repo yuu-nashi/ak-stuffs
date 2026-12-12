@@ -24,6 +24,9 @@
       --abyss: #0d9488;
       --abyss-bg: #f0fdfa;
       --abyss-border: #99f6e4;
+      --mark-daily: #bfdbfe;
+      --mark-revs: #ddd6fe;
+      --mark-abyss: #99f6e4;
       --danger: #ef4444;
       --danger-bg: #fef2f2;
       --success: #10b981;
@@ -51,6 +54,9 @@
       --abyss: #2dd4bf;
       --abyss-bg: #042f2e;
       --abyss-border: #115e59;
+      --mark-daily: #1e3a8a;
+      --mark-revs: #5b21b6;
+      --mark-abyss: #115e59;
       --danger: #f87171;
       --danger-bg: #450a0a;
       --success: #34d399;
@@ -255,7 +261,7 @@
       white-space: nowrap;
     }
 
-    /* Abyss Modeの時だけ出る2段目。1段目のボタンは動かさない */
+    /* Deep Abyss Modeの時だけ出る2段目。1段目のボタンは動かさない */
     .abyss-tools {
       flex-basis: 100%;
       justify-content: flex-end;
@@ -321,7 +327,7 @@
       border-bottom: 1px solid var(--border);
       border-right: 1px solid var(--border);
       padding: 8px 8px;
-      height: 52px;
+      height: 58px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -331,8 +337,9 @@
       border-right: none;
     }
 
-    /* Has Charmの右に太い線 (キャラ名の右と同じやつ)。ここから右が動かせる列 */
-    th:nth-child(4), td:nth-child(4) {
+    /* Has Charmの右に太い線 (キャラ名の右と同じやつ)。ここから右が動かせる列。
+       Note/Levelを隠しても位置がズレないようにクラスで付ける */
+    th.kotei-end, td.kotei-end {
       border-right: 2px solid var(--border-strong);
     }
 
@@ -341,6 +348,7 @@
       position: sticky;
       top: 0;
       z-index: 3;
+      height: 48px;
       background: var(--bg-muted);
       font-weight: 600;
       border-bottom: none;
@@ -793,6 +801,168 @@
       }
     }
 
+    /* ---- Otters / 行の操作 / レベル / マーク ---- */
+    .otter-card .clock-label {
+      margin-bottom: 6px;
+    }
+
+    .otter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .otter-row + .otter-row {
+      margin-top: 5px;
+    }
+
+    .otter-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .otter-row input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .otter-time {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .otter-time.running {
+      color: var(--success);
+    }
+
+    .otter-time.low {
+      color: var(--danger);
+    }
+
+    .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .name-wrap .cell-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-handle {
+      flex: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: grab;
+      padding: 4px 2px;
+      min-height: 0;
+      font-size: 15px;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    .row-handle:hover {
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .row-handle:active {
+      cursor: grabbing;
+    }
+
+    tr.dragging-row {
+      opacity: 0.45;
+    }
+
+    tr.drop-before td {
+      box-shadow: inset 0 3px 0 var(--primary);
+    }
+
+    tr.drop-after td {
+      box-shadow: inset 0 -3px 0 var(--primary);
+    }
+
+    td.charm-cell {
+      padding: 4px 6px;
+    }
+
+    .charm-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .charm-wrap .timer-cell {
+      min-height: 20px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .rowall-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      padding: 4px 8px;
+    }
+
+    .rowall-btn:hover {
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    td.tick-cell {
+      user-select: none;
+    }
+
+    /* ダブルクリックで付ける「この子でやれる」マーク。偶数行やhoverより優先 */
+    tbody tr td.mark-daily, tbody tr:nth-child(even) td.mark-daily, tbody tr:hover td.mark-daily {
+      background: var(--mark-daily);
+    }
+
+    tbody tr td.mark-revs, tbody tr:nth-child(even) td.mark-revs, tbody tr:hover td.mark-revs {
+      background: var(--mark-revs);
+    }
+
+    tbody tr td.mark-abyss, tbody tr:nth-child(even) td.mark-abyss, tbody tr:hover td.mark-abyss {
+      background: var(--mark-abyss);
+    }
+
+    /* ボタンの文字が切り替わっても幅が動かないように */
+    button#time-format-btn {
+      width: 144px;
+    }
+
+    button#dark-mode-btn {
+      width: 138px;
+    }
+
+    button#notes-btn, button#level-btn {
+      width: 116px;
+    }
+
+    button#time-format-btn, button#dark-mode-btn, button#notes-btn, button#level-btn {
+      white-space: nowrap;
+      text-align: center;
+    }
+
     /* モーダル系 */
     .modal-backdrop {
       display: none;
@@ -943,6 +1113,7 @@
       <h1 class="app-title">Aura Kingdom Stuffs</h1>
       <div class="header-right">
         <div id="cache-status" class="cache-badge">Checking cache...</div>
+        <!-- <button type="button" id="save-list-btn" title="Download your whole list as a .json file">&#11015; Save List</button> -->
         <button type="button" id="settings-btn">&#9881; Settings</button>
         <button type="button" id="toggle-controls-btn">Hide Controls &#9650;</button>
       </div>
@@ -952,6 +1123,17 @@
       <div class="clock-card">
         <div class="clock-label">Local System Time</div>
         <div class="clock-value" id="local-clock">--:--:--</div>
+      </div>
+      <div class="clock-card otter-card" id="otter-card">
+        <div class="clock-label">Otters (1h each)</div>
+        <div class="otter-row">
+          <label><input type="radio" name="otter-0" id="otter-radio-0" /> Otter 1</label>
+          <span class="otter-time" id="otter-time-0">--:--:--</span>
+        </div>
+        <div class="otter-row">
+          <label><input type="radio" name="otter-1" id="otter-radio-1" /> Otter 2</label>
+          <span class="otter-time" id="otter-time-1">--:--:--</span>
+        </div>
       </div>
       <div class="clock-card">
         <div class="clock-label" id="server-label">Server Time (UTC+1)</div>
@@ -966,7 +1148,7 @@
         <div class="clock-value" id="revs-countdown">--:--:--</div>
       </div>
       <div class="clock-card abyss-card" id="abyss-card">
-        <div class="clock-label" id="abyss-label">Abyss (06:02 / 14:02 / 22:02)</div>
+        <div class="clock-label" id="abyss-label">Deep Abyss (02:02 / 06:02 / 10:02 / 14:02 / 18:02 / 22:02)</div>
         <div class="clock-value" id="abyss-countdown">--:--:--</div>
       </div>
     </div>
@@ -983,7 +1165,9 @@
           <div class="ctrl-row">
             <button type="button" id="time-format-btn">Time: 24H</button>
             <button type="button" id="dark-mode-btn">Dark Mode: Off</button>
-            <button type="button" class="abyss-btn" id="abyss-btn">Abyss Mode: Off</button>
+            <button type="button" class="abyss-btn" id="abyss-btn">Deep Abyss: Off</button>
+            <button type="button" id="notes-btn">Hide Notes</button>
+            <button type="button" id="level-btn">Hide Level</button>
           </div>
         </div>
         <div class="ctrl-section">
@@ -1003,12 +1187,12 @@
       </div>
       <div class="control-group abyss-tools" id="abyss-tools" style="display:none">
         <button type="button" class="abyss-btn" id="abyss-all-btn">Show All Columns</button>
-        <button type="button" class="abyss-btn" id="uncheck-abyss-btn">Uncheck Abyss</button>
+        <button type="button" class="abyss-btn" id="uncheck-abyss-btn">Uncheck Deep Abyss</button>
       </div>
     </div>
 
     <div class="tip-bar">
-      <span>Click headers to sort &bull; Drag header borders to resize &bull; Drag columns after <b>Has Charm</b> to reorder &bull; Tick <b>Has Charm</b> for a 24h timer</span>
+      <span>Click headers to sort &bull; Drag header borders to resize &bull; Drag <b>&#8942;&#8942;</b> to move a character &bull; Drag columns after <b>Has Charm</b> to reorder</span>
       <span class="row-count" id="row-count"></span>
     </div>
 
@@ -1062,6 +1246,13 @@
         <label><input type="checkbox" id="notif-revs-enabled" /> Notify before REVS / AMT Reset</label>
         <div class="notif-inputs">
           <input type="number" id="notif-revs-mins" min="1" max="180" value="15" /> mins before reset
+        </div>
+      </div>
+
+      <div class="notif-row">
+        <label><input type="checkbox" id="notif-otter-enabled" /> Notify to feed the Otters</label>
+        <div class="notif-inputs">
+          <input type="number" id="notif-otter-mins" min="0" max="59" value="0" /> mins before the 1h timer ends (0 = when it ends)
         </div>
       </div>
 
@@ -1152,15 +1343,31 @@
 
     // セーブの「形」を変えた時(名前変更/削除/移動とか)だけ番号を上げて MIGRATIONS に変換を書く。
     // 列やフィールドを足すだけなら上げなくてOK (足りない分は自動でデフォルトが入る)
-    var DATA_VER = 1;
+    var DATA_VER = 2;
     var MIGRATIONS = {
-      // 2: function(st) { /* v1 → v2 */ }
+      // v1 → v2: Levelの列 / マーク / Otters を追加、Charm TimerをHas Charmに統合
+      2: function(st) {
+        if (st.colWidths) {
+          delete st.colWidths.timer;
+          st.colWidths.hasCharm = Math.max(st.colWidths.hasCharm || 0, 120);
+        }
+        if (st.sortKey === "timer") st.sortKey = "hasCharm";
+        (st.rows || []).forEach(function(r) {
+          if (r.level === undefined) r.level = null;
+          if (!r.marks) r.marks = {};
+        });
+      }
+      // 3: function(st) { /* v2 → v3 */ }
     };
+
+    // 保存してた中身そのまま(他のタブで変わったかの比較用)
+    var loadedRaw = null;
     var HOUR24_MS = 24 * 3600 * 1000;
+    var OTTER_MS = 3600 * 1000;   // Ottersは1時間
     var DAILY_KEYS = ["ntl", "tlp", "aqua", "landing", "gaia", "nzk"];
     var REVS_KEYS = ["revs", "revAmt"];
 
-    // Abyss Modeの時だけ出す列
+    // Deep Abyss Modeの時だけ出す列
     var ABYSS_COLS = [
       { key: "avarice", label: "Avarice", width: 85, isAbyss: true },
       { key: "bright", label: "Bright", width: 75, isAbyss: true },
@@ -1193,21 +1400,26 @@
       { key: "--border", label: "Borders" },
       { key: "--primary", label: "Accent / buttons" },
       { key: "--purple", label: "REVS / AMT" },
-      { key: "--abyss", label: "Abyss" },
+      { key: "--abyss", label: "Deep Abyss" },
       { key: "--success", label: "Timer OK" },
-      { key: "--danger", label: "Timer low / warning" }
+      { key: "--danger", label: "Timer low / warning" },
+      { key: "--mark-daily", label: "Marked cell: Dailies" },
+      { key: "--mark-revs", label: "Marked cell: REVS / AMT" },
+      { key: "--mark-abyss", label: "Marked cell: Deep Abyss" }
     ];
 
     var DEFAULT_COLORS = {
       light: {
         "--bg-body": "#f3f5f8", "--bg-surface": "#ffffff", "--text-main": "#1e293b",
         "--text-muted": "#64748b", "--border": "#e2e8f0", "--primary": "#3b82f6",
-        "--purple": "#8b5cf6", "--abyss": "#0d9488", "--success": "#10b981", "--danger": "#ef4444"
+        "--purple": "#8b5cf6", "--abyss": "#0d9488", "--success": "#10b981", "--danger": "#ef4444",
+        "--mark-daily": "#bfdbfe", "--mark-revs": "#ddd6fe", "--mark-abyss": "#99f6e4"
       },
       dark: {
         "--bg-body": "#0f172a", "--bg-surface": "#1e293b", "--text-main": "#f1f5f9",
         "--text-muted": "#94a3b8", "--border": "#334155", "--primary": "#3b82f6",
-        "--purple": "#a78bfa", "--abyss": "#2dd4bf", "--success": "#34d399", "--danger": "#f87171"
+        "--purple": "#a78bfa", "--abyss": "#2dd4bf", "--success": "#34d399", "--danger": "#f87171",
+        "--mark-daily": "#1e3a8a", "--mark-revs": "#5b21b6", "--mark-abyss": "#115e59"
       }
     };
 
@@ -1222,7 +1434,7 @@
     var RESET_HOURS = {
       daily: [6],
       revs: [6, 18],
-      abyss: [6, 14, 22]
+      abyss: [2, 6, 10, 14, 18, 22]   // Deep Abyssは4時間ごと
     };
 
     // どの列がどのリセットに乗ってるか
@@ -1231,11 +1443,12 @@
     REVS_KEYS.forEach(function(k) { KEY_RESET[k] = "revs"; });
     ABYSS_KEYS.forEach(function(k) { KEY_RESET[k] = "abyss"; });
 
+    // 動かせない列。Has Charmのチェックの下にタイマーが出る
     var KOTEI_COLS = [
       { key: "name", label: "Character", width: 150 },
+      { key: "level", label: "Level", width: 85 },
       { key: "note", label: "Note", width: 95 },
-      { key: "timer", label: "Charm Timer", width: 120 },
-      { key: "hasCharm", label: "Has Charm", width: 95 }
+      { key: "hasCharm", label: "Has Charm", width: 120 }
     ];
 
     var IDOU_COLS = [
@@ -1254,6 +1467,7 @@
 
     var editIdx = null;
     var searchWord = "";
+    var dragRowId = null;
     var kakuninFn = null;
     var dragKey = null;
 
@@ -1362,10 +1576,13 @@
         lastDailyCycle: getDailyId(),
         lastRevsCycle: getRevsId(),
         use12Hour: false,
-        darkMode: false,
+        darkMode: true,
         controlsHidden: false,
         abyssMode: false,
         abyssShowAll: false,
+        showNotes: true,
+        showLevel: true,
+        otters: [{ endAt: null, alerted: false }, { endAt: null, alerted: false }],
         settings: {
           serverOffsetMin: DEFAULT_OFFSET_MIN,
           resetMin: DEFAULT_RESET_MIN,
@@ -1383,6 +1600,8 @@
           dailyMins: 15,
           revsEnabled: false,
           revsMins: 15,
+          otterEnabled: true,
+          otterMins: 0,
           alertedDailyCycle: "",
           alertedRevsCycle: ""
         },
@@ -1447,9 +1666,23 @@
       if (typeof r.charmAlerted !== "boolean") r.charmAlerted = false;
       if (!isPlainObj(r.checks)) r.checks = {};
       if (!isPlainObj(r.tickAt)) r.tickAt = {};
+      if (!(r.level >= 1 && r.level <= 140)) r.level = null;
+      if (!isPlainObj(r.marks)) r.marks = {};
       ["hasCharm"].concat(Object.keys(KEY_RESET)).forEach(function(k) {
         if (typeof r.checks[k] !== "boolean") r.checks[k] = !!r.checks[k];
       });
+    }
+
+    // Ottersは必ず2個。変な値なら止めた状態に戻す
+    function fixOtters(st) {
+      if (!Array.isArray(st.otters)) st.otters = [];
+      for (var i = 0; i < 2; i++) {
+        var o = st.otters[i];
+        if (!isPlainObj(o)) o = st.otters[i] = {};
+        if (typeof o.endAt !== "number") o.endAt = null;
+        if (typeof o.alerted !== "boolean") o.alerted = false;
+      }
+      st.otters.length = 2;
     }
 
     // 設定がおかしな値になってたらデフォルトに戻す
@@ -1474,6 +1707,7 @@
         var saved = null;
         try {
           saved = localStorage.getItem(SAVE_KEY);
+          loadedRaw = saved;
           if (saved) {
             var parsed = JSON.parse(saved);
             if (!isPlainObj(parsed) || !Array.isArray(parsed.rows)) throw new Error("bad save");
@@ -1502,6 +1736,7 @@
             parsed.rows = keepRows;
             parsed.rows.forEach(fixRow);
             fixSettings(parsed);
+            fixOtters(parsed);
             return migrateTicks(parsed);
           }
         } catch (e) {
@@ -1509,17 +1744,25 @@
           try { if (saved) localStorage.setItem(SAVE_KEY + "_corrupt", saved); } catch (e3) {}
         }
       }
+      // 初回(セーブ無し)のキャラにもidを付ける。これが無いと、初回だけタイマー表示が
+      // 1行目にしか出なくて、リロードするまでズレてた。中身(名前/チェック)は触らない
+      def.rows.forEach(fixRow);
+      fixSettings(def);
+      fixOtters(def);
       return migrateTicks(def);
     }
 
     function saveData() {
       if (!useCache) return;
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        var raw = JSON.stringify(state);
+        localStorage.setItem(SAVE_KEY, raw);
+        lastSavedRaw = raw;
       } catch (e) {}
     }
 
     var state = loadData();
+    var lastSavedRaw = loadedRaw;
 
     function applyView() {
       applyColors();
@@ -1535,10 +1778,12 @@
       }
 
       var abyssBtn = document.getElementById("abyss-btn");
-      abyssBtn.textContent = "Abyss Mode: " + (state.abyssMode ? "On" : "Off");
+      abyssBtn.textContent = "Deep Abyss: " + (state.abyssMode ? "On" : "Off");
       abyssBtn.classList.toggle("active", state.abyssMode);
       document.getElementById("abyss-tools").style.display = state.abyssMode ? "flex" : "none";
-      document.getElementById("abyss-all-btn").textContent = state.abyssShowAll ? "Show Abyss Only" : "Show All Columns";
+      document.getElementById("abyss-all-btn").textContent = state.abyssShowAll ? "Show Deep Abyss Only" : "Show All Columns";
+      document.getElementById("notes-btn").textContent = state.showNotes ? "Hide Notes" : "Show Notes";
+      document.getElementById("level-btn").textContent = state.showLevel ? "Hide Level" : "Show Level";
 
       document.getElementById("time-format-btn").textContent = state.use12Hour ? "Time: 12H (AM/PM)" : "Time: 24H";
 
@@ -1553,7 +1798,7 @@
       }
     }
 
-    // Abyss Mode OFF → 通常の列だけ / ON → Abyssだけ (Show Allの時は全部)
+    // Deep Abyss OFF → 通常の列だけ / ON → Deep Abyssだけ (Show Allの時は全部)
     function isColShown(c) {
       if (!state.abyssMode) return !c.isAbyss;
       if (state.abyssShowAll) return true;
@@ -1561,8 +1806,11 @@
     }
 
     function getCols() {
-      var cols = KOTEI_COLS.map(function(c) {
-        return { key: c.key, label: c.label, movable: false, isRevs: false };
+      var cols = [];
+      KOTEI_COLS.forEach(function(c) {
+        if (c.key === "note" && !state.showNotes) return;
+        if (c.key === "level" && !state.showLevel) return;
+        cols.push({ key: c.key, label: c.label, movable: false, isRevs: false });
       });
       state.movableOrder.forEach(function(key) {
         var found = ALL_IDOU.find(function(m) { return m.key === key; });
@@ -1658,7 +1906,15 @@
         if (key === "name" || key === "note") {
           return a[key].localeCompare(b[key], undefined, { numeric: true, sensitivity: "base" }) * dir;
         }
-        if (key === "timer") {
+        if (key === "level") {
+          var aLv = a.level || null;
+          var bLv = b.level || null;
+          if (aLv === null && bLv === null) return 0;
+          if (aLv === null) return 1;
+          if (bLv === null) return -1;
+          return (aLv - bLv) * dir;
+        }
+        if (key === "timer" || key === "hasCharm") {
           var aRem = (a.charmEndUTC && a.charmEndUTC > now) ? (a.charmEndUTC - now) : null;
           var bRem = (b.charmEndUTC && b.charmEndUTC > now) ? (b.charmEndUTC - now) : null;
           // タイマー無いキャラは常に下
@@ -1685,11 +1941,13 @@
 
       cols.forEach(function(col) {
         var colEl = document.createElement("col");
-        var w = state.colWidths[col.key] || 80;
+        // 右端の操作ボタン(✓と✕)の列は幅固定
+        var w = col.isDelete ? 84 : (state.colWidths[col.key] || 80);
         colEl.style.width = w + "px";
         colgroup.appendChild(colEl);
 
         var th = document.createElement("th");
+        if (col.key === "hasCharm") th.classList.add("kotei-end");
         if (col.isRevs) th.classList.add("revs-col-header");
         if (col.isAbyss) th.classList.add("abyss-col-header");
 
@@ -1789,12 +2047,89 @@
       });
     }
 
+    // 列の種類 → マークの色クラス
+    function markClassOf(col) {
+      if (col.isAbyss) return "mark-abyss";
+      if (col.isRevs) return "mark-revs";
+      return "mark-daily";
+    }
+
+    // チェックを入れる/外す。リセット対象の列は、いつチェックしたかも覚えとく
+    function setCheck(rowIdx, key, isChecked) {
+      var r = state.rows[rowIdx];
+      r.checks[key] = isChecked;
+      if (KEY_RESET[key]) {
+        if (!r.tickAt) r.tickAt = {};
+        if (isChecked) r.tickAt[key] = Date.now();
+        else delete r.tickAt[key];
+      }
+    }
+
+    function makeCheck(rowIdx, key, checked) {
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.addEventListener("change", function(e) {
+        setCheck(rowIdx, key, e.target.checked);
+        if (key === "hasCharm") {
+          var r = state.rows[rowIdx];
+          r.charmEndUTC = e.target.checked ? Date.now() + HOUR24_MS : null;
+          r.charmAlerted = false;
+          tick();
+        }
+        saveData();
+      });
+      return cb;
+    }
+
+    // レベル表示: 99まではLv.、100・101はSLv.1、102からはSLv.2... (140 → SLv.40)
+    function fmtLevel(n) {
+      const num = Number(n);
+      if (!num) return "";
+      return num >= 100 ? "SLv." + Math.max(1, num - 100) : "Lv." + num;
+    }
+
+    // 入力を数字にする。"slv5" みたいにSから始めたらSLv扱い (5 → 104)
+    function parseLevel(text) {
+      var m = String(text).match(/\d+/);
+      if (!m) return null;
+      var n = parseInt(m[0], 10);
+      if (/^\s*s/i.test(text)) n += 99;
+      return Math.max(1, Math.min(140, n));
+    }
+
+    function rowIndexById(id) {
+      for (var i = 0; i < state.rows.length; i++) {
+        if (state.rows[i].id === id) return i;
+      }
+      return -1;
+    }
+
+    // キャラの行を移動 (表示してる行じゃなくて全体の並びで動かす)
+    function moveRow(fromIdx, toIdx) {
+      if (fromIdx < 0 || toIdx < 0 || toIdx >= state.rows.length || fromIdx === toIdx) return;
+      var item = state.rows.splice(fromIdx, 1)[0];
+      state.rows.splice(toIdx, 0, item);
+      state.sortKey = null;   // 手で並べたら並び替えの矢印は消す
+      saveData();
+      renderAll();
+    }
+
+    function clearRowDropMarks() {
+      var marked = document.querySelectorAll("tr.drop-before, tr.drop-after");
+      for (var i = 0; i < marked.length; i++) {
+        marked[i].classList.remove("drop-before", "drop-after");
+      }
+    }
+
     function renderBody() {
       var cols = getCols();
       var tbody = document.getElementById("table-body");
       tbody.innerHTML = "";
 
       var shown = 0;
+      // いま見えてるチェック列 (行の✓ボタン用)
+      var tickKeys = cols.filter(function(c) { return KEY_RESET[c.key]; }).map(function(c) { return c.key; });
 
       state.rows.forEach(function(row, rowIdx) {
         // 検索中は合わないキャラを飛ばす。rowIdxは元のままだからズレない
@@ -1802,11 +2137,61 @@
         shown++;
 
         var tr = document.createElement("tr");
+        tr.setAttribute("data-row-id", row.id);
+        var marks = row.marks || {};
+
+        // ---- 行のドラッグ移動 (つかむのは⋮⋮のとこだけ) ----
+        tr.addEventListener("dragstart", function(e) {
+          if (!tr.draggable) return;
+          dragRowId = row.id;
+          tr.classList.add("dragging-row");
+          e.dataTransfer.effectAllowed = "move";
+          try { e.dataTransfer.setData("text/plain", row.id); } catch (err) {}
+        });
+        tr.addEventListener("dragend", function() {
+          dragRowId = null;
+          tr.draggable = false;
+          tr.classList.remove("dragging-row");
+          clearRowDropMarks();
+        });
+        tr.addEventListener("dragover", function(e) {
+          if (!dragRowId || dragRowId === row.id) return;
+          e.preventDefault();
+          clearRowDropMarks();
+          tr.classList.add(rowIndexById(dragRowId) < rowIdx ? "drop-after" : "drop-before");
+        });
+        tr.addEventListener("drop", function(e) {
+          if (!dragRowId || dragRowId === row.id) return;
+          e.preventDefault();
+          var from = rowIndexById(dragRowId);
+          dragRowId = null;
+          moveRow(from, rowIdx);
+        });
 
         cols.forEach(function(col) {
           var td = document.createElement("td");
 
           if (col.key === "name") {
+            var wrap = document.createElement("div");
+            wrap.className = "name-wrap";
+
+            var handle = document.createElement("button");
+            handle.type = "button";
+            handle.className = "row-handle";
+            handle.textContent = "\u22EE\u22EE";
+            handle.title = "Drag to move this character (or press Up / Down while focused)";
+            handle.setAttribute("aria-label", "Move " + (row.name || "character"));
+            handle.addEventListener("mousedown", function() { tr.draggable = true; });
+            handle.addEventListener("mouseup", function() { tr.draggable = false; });
+            handle.addEventListener("keydown", function(e) {
+              if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+              e.preventDefault();
+              var from = rowIndexById(row.id);
+              moveRow(from, from + (e.key === "ArrowUp" ? -1 : 1));
+              var again = document.querySelector('tr[data-row-id="' + row.id + '"] .row-handle');
+              if (again) again.focus();
+            });
+
             var nameIn = document.createElement("input");
             nameIn.type = "text";
             nameIn.className = "cell-input";
@@ -1815,7 +2200,33 @@
               state.rows[rowIdx].name = e.target.value;
               saveData();
             });
-            td.appendChild(nameIn);
+            wrap.appendChild(handle);
+            wrap.appendChild(nameIn);
+            td.appendChild(wrap);
+          } else if (col.key === "level") {
+            var lvIn = document.createElement("input");
+            lvIn.type = "text";
+            lvIn.className = "cell-input";
+            lvIn.placeholder = "-";
+            lvIn.setAttribute("inputmode", "numeric");
+            lvIn.setAttribute("aria-label", "Level (1-140, 100+ shows as SLv)");
+            lvIn.value = fmtLevel(row.level);
+            lvIn.addEventListener("focus", function() {
+              lvIn.value = state.rows[rowIdx].level || "";
+              lvIn.select();
+            });
+            lvIn.addEventListener("blur", function() {
+              var n = parseLevel(lvIn.value);
+              if (n !== (state.rows[rowIdx].level || null)) {
+                state.rows[rowIdx].level = n;
+                saveData();
+              }
+              lvIn.value = fmtLevel(n);
+            });
+            lvIn.addEventListener("keydown", function(e) {
+              if (e.key === "Enter") lvIn.blur();
+            });
+            td.appendChild(lvIn);
           } else if (col.key === "note") {
             var noteIn = document.createElement("input");
             noteIn.type = "text";
@@ -1826,12 +2237,23 @@
               saveData();
             });
             td.appendChild(noteIn);
-          } else if (col.key === "timer") {
-            td.className = "timer-cell";
-            td.id = "timer-" + row.id;
-            td.title = "Click to set/edit timer";
-            td.addEventListener("click", function() { openTimerModal(rowIdx); });
+          } else if (col.key === "hasCharm") {
+            // チェックの下にタイマー。タイマーをクリックすると時間を直接いじれる
+            td.classList.add("kotei-end", "charm-cell");
+            var cwrap = document.createElement("div");
+            cwrap.className = "charm-wrap";
+            cwrap.appendChild(makeCheck(rowIdx, "hasCharm", !!row.checks.hasCharm));
+            var tcell = document.createElement("div");
+            tcell.className = "timer-cell";
+            tcell.id = "timer-" + row.id;
+            tcell.title = "Click to set/edit timer";
+            tcell.addEventListener("click", function() { openTimerModal(rowIdx); });
+            cwrap.appendChild(tcell);
+            td.appendChild(cwrap);
           } else if (col.isDelete) {
+            var box = document.createElement("div");
+            box.className = "row-actions";
+
             var delBtn = document.createElement("button");
             delBtn.type = "button";
             delBtn.className = "del-btn";
@@ -1842,35 +2264,28 @@
               saveData();
               renderBody();
             });
-            td.appendChild(delBtn);
+            // box.appendChild(allBtn);
+            box.appendChild(delBtn);
+            td.appendChild(box);
           } else {
+            td.classList.add("tick-cell");
             if (col.isRevs) td.classList.add("revs-cell");
             if (col.isAbyss) td.classList.add("abyss-cell");
-            var cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.checked = !!row.checks[col.key];
-            cb.addEventListener("change", function(e) {
-              var isChecked = e.target.checked;
-              state.rows[rowIdx].checks[col.key] = isChecked;
-              // リセット対象の列は、いつチェックしたかも覚えとく
-              if (KEY_RESET[col.key]) {
-                var tk = state.rows[rowIdx].tickAt || (state.rows[rowIdx].tickAt = {});
-                if (isChecked) tk[col.key] = Date.now();
-                else delete tk[col.key];
-              }
-              if (col.key === "hasCharm") {
-                if (isChecked) {
-                  state.rows[rowIdx].charmEndUTC = Date.now() + HOUR24_MS;
-                  state.rows[rowIdx].charmAlerted = false;
-                } else {
-                  state.rows[rowIdx].charmEndUTC = null;
-                  state.rows[rowIdx].charmAlerted = false;
-                }
-                tick();
-              }
+
+            // セルの背景をダブルクリックで色をつける (この子でやれる、の目印)
+            var markCls = markClassOf(col);
+            if (marks[col.key]) td.classList.add(markCls);
+            td.addEventListener("dblclick", function(e) {
+              if (e.target !== td) return;   // チェックボックス自体のダブルクリックは無視
+              var r = state.rows[rowIdx];
+              if (!r.marks) r.marks = {};
+              if (r.marks[col.key]) delete r.marks[col.key];
+              else r.marks[col.key] = true;
+              td.classList.toggle(markCls, !!r.marks[col.key]);
               saveData();
             });
-            td.appendChild(cb);
+
+            td.appendChild(makeCheck(rowIdx, col.key, !!row.checks[col.key]));
           }
 
           tr.appendChild(td);
@@ -1994,6 +2409,40 @@
         }
       });
 
+      // Otters: 1時間たったら通知して止める。通知の○分前を指定してたら、その時にも鳴らす
+      state.otters.forEach(function(o, i) {
+        var timeEl = document.getElementById("otter-time-" + i);
+        var radio = document.getElementById("otter-radio-" + i);
+        var running = false;
+
+        if (o.endAt) {
+          var left = o.endAt - now;
+          if (left <= 0) {
+            if (state.notif.otterEnabled && !o.alerted) notify("Otter " + (i + 1), "Time to feed your Otter!");
+            o.endAt = null;
+            o.alerted = false;
+            needSave = true;
+          } else {
+            running = true;
+            var leadMs = state.notif.otterMins * 60 * 1000;
+            if (state.notif.otterEnabled && !o.alerted && leadMs > 0 && left <= leadMs) {
+              o.alerted = true;
+              needSave = true;
+              notify("Otter " + (i + 1), "Time to feed your Otter!");
+            }
+            timeEl.textContent = fmtTime(left);
+            timeEl.classList.toggle("low", left <= 5 * 60 * 1000);
+          }
+        }
+
+        if (!running) {
+          timeEl.textContent = "--:--:--";
+          timeEl.classList.remove("low");
+        }
+        timeEl.classList.toggle("running", running);
+        radio.checked = running;
+      });
+
       if (needSave) saveData();
       if (needRender) renderBody();
 
@@ -2062,6 +2511,8 @@
       document.getElementById("notif-daily-mins").value = state.notif.dailyMins;
       document.getElementById("notif-revs-enabled").checked = !!state.notif.revsEnabled;
       document.getElementById("notif-revs-mins").value = state.notif.revsMins;
+      document.getElementById("notif-otter-enabled").checked = !!state.notif.otterEnabled;
+      document.getElementById("notif-otter-mins").value = state.notif.otterMins;
       document.getElementById("notif-modal").classList.add("open");
     }
 
@@ -2077,8 +2528,11 @@
       state.notif.dailyMins = Math.max(1, parseInt(document.getElementById("notif-daily-mins").value, 10) || 15);
       state.notif.revsEnabled = document.getElementById("notif-revs-enabled").checked;
       state.notif.revsMins = Math.max(1, parseInt(document.getElementById("notif-revs-mins").value, 10) || 15);
+      state.notif.otterEnabled = document.getElementById("notif-otter-enabled").checked;
+      state.notif.otterMins = Math.max(0, Math.min(59, parseInt(document.getElementById("notif-otter-mins").value, 10) || 0));
 
       state.rows.forEach(function(r) { r.charmAlerted = false; });
+      state.otters.forEach(function(o) { o.alerted = false; });
       state.notif.alertedDailyCycle = "";
       state.notif.alertedRevsCycle = "";
 
@@ -2098,9 +2552,17 @@
       return "UTC" + sign + h + (m ? ":" + zero2(m) : "");
     }
 
+    // 時刻の説明用。12H設定の時は 06:02 AM みたいにする (残り時間の方は変えない)
+    function fmtHM(h, m) {
+      if (!state.use12Hour) return zero2(h) + ":" + zero2(m);
+      var h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return zero2(h12) + ":" + zero2(m) + " " + (h >= 12 ? "PM" : "AM");
+    }
+
     // [6, 18] → "06:02 & 18:02" (分はsettingsの値)
     function fmtResetTimes(hours, sep) {
-      return hours.map(function(h) { return zero2(h) + ":" + zero2(resetMin()); }).join(sep);
+      return hours.map(function(h) { return fmtHM(h, resetMin()); }).join(sep);
     }
 
     // 時計カードとかのラベルをサーバー時間の設定に合わせる
@@ -2110,7 +2572,7 @@
       document.getElementById("server-label").textContent = "Server Time (" + off + ")";
       document.getElementById("daily-label").textContent = "Daily Reset (" + dailyText + ")";
       document.getElementById("revs-label").textContent = "REVS / AMT (" + fmtResetTimes(RESET_HOURS.revs, " & ") + ")";
-      document.getElementById("abyss-label").textContent = "Abyss (" + fmtResetTimes(RESET_HOURS.abyss, " / ") + ")";
+      document.getElementById("abyss-label").textContent = "Deep Abyss (" + fmtResetTimes(RESET_HOURS.abyss, " / ") + ")";
       document.getElementById("notif-daily-text").textContent = "Notify before Daily Reset (" + dailyText + ")";
     }
 
@@ -2224,6 +2686,11 @@
         }
       });
 
+      // マークの色は、元のアクセント色を変えたら一緒に変わる (マーク自体を変えてたらそっち優先)
+      [["--primary", "--mark-daily"], ["--purple", "--mark-revs"], ["--abyss", "--mark-abyss"]].forEach(function(t) {
+        if (mine[t[0]] && !mine[t[1]]) out[t[1]] = mixHex(pick("--bg-surface"), pick(t[0]), dark ? 0.4 : 0.3);
+      });
+
       Object.keys(out).forEach(function(k) { body.style.setProperty(k, out[k]); });
     }
 
@@ -2250,7 +2717,7 @@
       box.innerHTML = "";
       [
         "Server time now: " + fmtClock(sv.getUTCHours(), sv.getUTCMinutes(), sv.getUTCSeconds(), state.use12Hour) + " (" + fmtOffset(state.settings.serverOffsetMin) + ")",
-        "Daily " + fmtResetTimes(RESET_HOURS.daily, " / ") + "  \u2022  REVS " + fmtResetTimes(RESET_HOURS.revs, " & ") + "  \u2022  Abyss " + fmtResetTimes(RESET_HOURS.abyss, " / "),
+        "Daily " + fmtResetTimes(RESET_HOURS.daily, " / ") + "  \u2022  REVS " + fmtResetTimes(RESET_HOURS.revs, " & ") + "  \u2022  Deep Abyss " + fmtResetTimes(RESET_HOURS.abyss, " / "),
         "Next daily reset: " + fmtClock(nx.getHours(), nx.getMinutes(), nx.getSeconds(), state.use12Hour) + " your time (in " + fmtTime(nx.getTime() - now) + ")"
       ].forEach(function(line) {
         var d = document.createElement("div");
@@ -2462,7 +2929,7 @@
       state.use12Hour = !state.use12Hour;
       saveData();
       applyView();
-      tick();
+      renderAll();   // 列ヘッダーのツールチップの時刻も作り直す
     });
 
     document.getElementById("dark-mode-btn").addEventListener("click", function() {
@@ -2531,8 +2998,8 @@
 
     document.getElementById("uncheck-abyss-btn").addEventListener("click", function() {
       openKakunin(
-        "Uncheck All Abyss?",
-        "Are you sure you want to uncheck all Abyss boxes (Avarice through Infernal) for every character?",
+        "Uncheck All Deep Abyss?",
+        "Are you sure you want to uncheck all Deep Abyss boxes (Avarice through Infernal) for every character?",
         function() {
           state.rows.forEach(function(r) {
             ABYSS_KEYS.forEach(function(k) { r.checks[k] = false; });
@@ -2724,9 +3191,61 @@
 
     fillOffsetSelect();
 
+    // Notes / Level の表示切り替え
+    document.getElementById("notes-btn").addEventListener("click", function() {
+      state.showNotes = !state.showNotes;
+      saveData();
+      applyView();
+      renderAll();
+    });
+
+    document.getElementById("level-btn").addEventListener("click", function() {
+      state.showLevel = !state.showLevel;
+      saveData();
+      applyView();
+      renderAll();
+    });
+
+    // Otters: ラジオをONにすると1時間のカウントダウン開始。もう一回押すと止まる
+    [0, 1].forEach(function(i) {
+      var radio = document.getElementById("otter-radio-" + i);
+      radio.addEventListener("click", function() {
+        var o = state.otters[i];
+        o.endAt = o.endAt ? null : Date.now() + OTTER_MS;
+        o.alerted = false;
+        saveData();
+        tick();
+        radio.checked = !!o.endAt;
+      });
+    });
+
+    // 他のタブで保存されてたら読み直す。開きっぱなしのタブが古いまま、を防ぐ
+    function syncFromStorage() {
+      if (!useCache) return;
+      if (document.getElementById("settings-modal").classList.contains("open")) return;
+      var raw = null;
+      try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return; }
+      if (!raw || raw === lastSavedRaw) return;
+      state = loadData();
+      lastSavedRaw = raw;
+      applyView();
+      renderAll();
+    }
+
+    window.addEventListener("storage", function(e) {
+      if (e.key === SAVE_KEY) syncFromStorage();
+    });
+    window.addEventListener("pageshow", function(e) {
+      if (e.persisted) { syncFromStorage(); tick(); }
+    });
+    window.addEventListener("focus", syncFromStorage);
+
     // タブ放置してた後に戻ってきた時もすぐリセット判定したい
     document.addEventListener("visibilitychange", function() {
-      if (!document.hidden) tick();
+      if (!document.hidden) {
+        syncFromStorage();
+        tick();
+      }
     });
 
     applyView();
