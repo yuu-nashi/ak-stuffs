@@ -24,9 +24,9 @@
       --abyss: #0d9488;
       --abyss-bg: #f0fdfa;
       --abyss-border: #99f6e4;
-      --mark-daily: #bfdbfe;
-      --mark-revs: #ddd6fe;
-      --mark-abyss: #99f6e4;
+      --mark-daily: #60a5fa;
+      --mark-revs: #a78bfa;
+      --mark-abyss: #2dd4bf;
       --danger: #ef4444;
       --danger-bg: #fef2f2;
       --success: #10b981;
@@ -54,9 +54,9 @@
       --abyss: #2dd4bf;
       --abyss-bg: #042f2e;
       --abyss-border: #115e59;
-      --mark-daily: #1e3a8a;
-      --mark-revs: #5b21b6;
-      --mark-abyss: #115e59;
+      --mark-daily: #60a5fa;
+      --mark-revs: #a78bfa;
+      --mark-abyss: #2dd4bf;
       --danger: #f87171;
       --danger-bg: #450a0a;
       --success: #34d399;
@@ -168,6 +168,25 @@
       font-size: 20px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* カードの大きさは固定。説明文や時刻が長くなったら、JS(fitClockText)が文字を縮める */
+    .clock-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .clock-card:not(.otter-card) .clock-label {
+      height: 43px;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .clock-value {
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     /* 操作パネル（たためるやつ） */
@@ -825,12 +844,40 @@
       cursor: pointer;
     }
 
-    .otter-row input[type="radio"] {
+    /* Ottersのトグルスイッチ */
+    input[type="checkbox"].switch {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: none;
+      position: relative;
+      width: 38px;
+      height: 22px;
+      margin: 0;
+      border-radius: 11px;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    input[type="checkbox"].switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
       width: 18px;
       height: 18px;
-      margin: 0;
-      accent-color: var(--success);
-      cursor: pointer;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s;
+    }
+
+    input[type="checkbox"].switch:checked {
+      background: var(--success);
+    }
+
+    input[type="checkbox"].switch:checked::after {
+      transform: translateX(16px);
     }
 
     .otter-time {
@@ -908,41 +955,52 @@
       min-height: 20px;
     }
 
-    .row-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .rowall-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 15px;
-      padding: 4px 8px;
-    }
-
-    .rowall-btn:hover {
-      color: var(--success);
-      background: var(--success-bg);
-    }
-
     td.tick-cell {
+      position: relative;
       user-select: none;
     }
 
-    /* ダブルクリックで付ける「この子でやれる」マーク。偶数行やhoverより優先 */
-    tbody tr td.mark-daily, tbody tr:nth-child(even) td.mark-daily, tbody tr:hover td.mark-daily {
-      background: var(--mark-daily);
+    /* ダブルクリックで付ける「この子でやれる」マーク。背景は変えないで、セルの内側に細い線だけ */
+    td.mark-daily::after, td.mark-revs::after, td.mark-abyss::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 2px solid var(--mark-daily);
+      border-radius: 8px;
+      pointer-events: none;
     }
 
-    tbody tr td.mark-revs, tbody tr:nth-child(even) td.mark-revs, tbody tr:hover td.mark-revs {
-      background: var(--mark-revs);
+    td.mark-revs::after {
+      border-color: var(--mark-revs);
     }
 
-    tbody tr td.mark-abyss, tbody tr:nth-child(even) td.mark-abyss, tbody tr:hover td.mark-abyss {
-      background: var(--mark-abyss);
+    td.mark-abyss::after {
+      border-color: var(--mark-abyss);
+    }
+
+    /* 列ヘッダーの「この列を全部チェック」 */
+    input[type="checkbox"].col-master {
+      width: 14px;
+      height: 14px;
+      margin: 0 0 0 6px;
+      vertical-align: -2px;
+      cursor: pointer;
+    }
+
+    th.revs-col-header .col-master {
+      accent-color: var(--purple);
+    }
+
+    th.abyss-col-header .col-master {
+      accent-color: var(--abyss);
+    }
+
+    .otter-time {
+      cursor: pointer;
+    }
+
+    .otter-time:hover {
+      text-decoration: underline dotted;
     }
 
     /* ボタンの文字が切り替わっても幅が動かないように */
@@ -1113,7 +1171,9 @@
       <h1 class="app-title">Aura Kingdom Stuffs</h1>
       <div class="header-right">
         <div id="cache-status" class="cache-badge">Checking cache...</div>
-        <!-- <button type="button" id="save-list-btn" title="Download your whole list as a .json file">&#11015; Save List</button> -->
+        <button type="button" id="save-list-btn" title="Download everything (list + settings) as a .json file">&#11015; Save</button>
+        <button type="button" id="load-list-btn" title="Load a .json you saved before (replaces the current list + settings)">&#11014; Load</button>
+        <input type="file" id="load-file" accept=".json,application/json" hidden />
         <button type="button" id="settings-btn">&#9881; Settings</button>
         <button type="button" id="toggle-controls-btn">Hide Controls &#9650;</button>
       </div>
@@ -1127,12 +1187,12 @@
       <div class="clock-card otter-card" id="otter-card">
         <div class="clock-label">Otters (1h each)</div>
         <div class="otter-row">
-          <label><input type="radio" name="otter-0" id="otter-radio-0" /> Otter 1</label>
-          <span class="otter-time" id="otter-time-0">--:--:--</span>
+          <label><input type="checkbox" class="switch" role="switch" id="otter-switch-0" /> Otter 1</label>
+          <span class="otter-time" id="otter-time-0" role="button" tabindex="0" title="Click to type a time">--:--:--</span>
         </div>
         <div class="otter-row">
-          <label><input type="radio" name="otter-1" id="otter-radio-1" /> Otter 2</label>
-          <span class="otter-time" id="otter-time-1">--:--:--</span>
+          <label><input type="checkbox" class="switch" role="switch" id="otter-switch-1" /> Otter 2</label>
+          <span class="otter-time" id="otter-time-1" role="button" tabindex="0" title="Click to type a time">--:--:--</span>
         </div>
       </div>
       <div class="clock-card">
@@ -1192,7 +1252,7 @@
     </div>
 
     <div class="tip-bar">
-      <span>Click headers to sort &bull; Drag header borders to resize &bull; Drag <b>&#8942;&#8942;</b> to move a character &bull; Drag columns after <b>Has Charm</b> to reorder</span>
+      <span>Click headers to sort &bull; Drag header borders to resize &bull; Drag <b>&#8942;&#8942;</b> to move a character &bull; Drag columns after <b>Has Charm</b> to reorder &bull; Double-click a cell background to mark it &bull; Use the small box in a column header to tick the whole column</span>
       <span class="row-count" id="row-count"></span>
     </div>
 
@@ -1211,7 +1271,7 @@
   <div class="modal-backdrop" id="timer-modal">
     <div class="modal">
       <h4 id="modal-title">Set Charm Timer</h4>
-      <p>Enter <b>HH:MM:SS</b> (e.g. <code>13:54:28</code>) or hours (e.g. <code>24</code>).</p>
+      <p id="timer-hint">Enter <b>HH:MM:SS</b> (e.g. <code>13:54:28</code>) or hours (e.g. <code>24</code>).</p>
       <input type="text" id="timer-input" placeholder="24:00:00" />
       <div class="modal-actions">
         <button id="modal-clear-btn" type="button">Clear</button>
@@ -1343,7 +1403,7 @@
 
     // セーブの「形」を変えた時(名前変更/削除/移動とか)だけ番号を上げて MIGRATIONS に変換を書く。
     // 列やフィールドを足すだけなら上げなくてOK (足りない分は自動でデフォルトが入る)
-    var DATA_VER = 2;
+    var DATA_VER = 3;
     var MIGRATIONS = {
       // v1 → v2: Levelの列 / マーク / Otters を追加、Charm TimerをHas Charmに統合
       2: function(st) {
@@ -1356,8 +1416,17 @@
           if (r.level === undefined) r.level = null;
           if (!r.marks) r.marks = {};
         });
+      },
+      // v2 → v3: マークは背景色じゃなくて内側の線になった。前の(薄い背景用の)マーク色はリセット
+      3: function(st) {
+        var cols = st.settings && st.settings.colors;
+        if (!cols) return;
+        ["light", "dark"].forEach(function(m) {
+          if (!cols[m]) return;
+          ["--mark-daily", "--mark-revs", "--mark-abyss"].forEach(function(k) { delete cols[m][k]; });
+        });
       }
-      // 3: function(st) { /* v2 → v3 */ }
+      // 4: function(st) { /* v3 → v4 */ }
     };
 
     // 保存してた中身そのまま(他のタブで変わったかの比較用)
@@ -1403,9 +1472,9 @@
       { key: "--abyss", label: "Deep Abyss" },
       { key: "--success", label: "Timer OK" },
       { key: "--danger", label: "Timer low / warning" },
-      { key: "--mark-daily", label: "Marked cell: Dailies" },
-      { key: "--mark-revs", label: "Marked cell: REVS / AMT" },
-      { key: "--mark-abyss", label: "Marked cell: Deep Abyss" }
+      { key: "--mark-daily", label: "Mark line: Dailies" },
+      { key: "--mark-revs", label: "Mark line: REVS / AMT" },
+      { key: "--mark-abyss", label: "Mark line: Deep Abyss" }
     ];
 
     var DEFAULT_COLORS = {
@@ -1413,13 +1482,13 @@
         "--bg-body": "#f3f5f8", "--bg-surface": "#ffffff", "--text-main": "#1e293b",
         "--text-muted": "#64748b", "--border": "#e2e8f0", "--primary": "#3b82f6",
         "--purple": "#8b5cf6", "--abyss": "#0d9488", "--success": "#10b981", "--danger": "#ef4444",
-        "--mark-daily": "#bfdbfe", "--mark-revs": "#ddd6fe", "--mark-abyss": "#99f6e4"
+        "--mark-daily": "#60a5fa", "--mark-revs": "#a78bfa", "--mark-abyss": "#2dd4bf"
       },
       dark: {
         "--bg-body": "#0f172a", "--bg-surface": "#1e293b", "--text-main": "#f1f5f9",
         "--text-muted": "#94a3b8", "--border": "#334155", "--primary": "#3b82f6",
         "--purple": "#a78bfa", "--abyss": "#2dd4bf", "--success": "#34d399", "--danger": "#f87171",
-        "--mark-daily": "#1e3a8a", "--mark-revs": "#5b21b6", "--mark-abyss": "#115e59"
+        "--mark-daily": "#60a5fa", "--mark-revs": "#a78bfa", "--mark-abyss": "#2dd4bf"
       }
     };
 
@@ -1466,6 +1535,7 @@
     var ALL_IDOU = IDOU_COLS.concat(ABYSS_COLS);
 
     var editIdx = null;
+    var editOtter = null;   // OttersのタイマーをいじってるときだけAIndex(0/1)が入る
     var searchWord = "";
     var dragRowId = null;
     var kakuninFn = null;
@@ -1659,7 +1729,7 @@
 
     // 1キャラ分も同じ。チェック列が増えたら全部falseで入る
     function fixRow(r, i) {
-      if (!r.id) r.id = "r_" + Date.now() + "_" + i;
+      if (typeof r.id !== "string" || !/^[\w-]+$/.test(r.id)) r.id = "r_" + Date.now() + "_" + i;
       if (typeof r.name !== "string") r.name = "";
       if (typeof r.note !== "string") r.note = "";
       if (typeof r.charmEndUTC !== "number") r.charmEndUTC = null;
@@ -1670,6 +1740,24 @@
       if (!isPlainObj(r.marks)) r.marks = {};
       ["hasCharm"].concat(Object.keys(KEY_RESET)).forEach(function(k) {
         if (typeof r.checks[k] !== "boolean") r.checks[k] = !!r.checks[k];
+      });
+    }
+
+    // idがかぶってたら振り直す (ファイルを読み込んだ時にタイマー表示がズレないように)
+    function fixRowIds(rows) {
+      var seen = {};
+      rows.forEach(function(r, i) {
+        if (seen[r.id]) r.id = "r_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000);
+        seen[r.id] = true;
+      });
+    }
+
+    // 列の幅が変な値ならデフォルトに戻す
+    function fixWidths(st) {
+      var def = defaultWidths();
+      Object.keys(st.colWidths).forEach(function(k) {
+        var w = st.colWidths[k];
+        if (typeof w !== "number" || !(w >= 30 && w <= 800)) st.colWidths[k] = def[k] || 80;
       });
     }
 
@@ -1701,44 +1789,51 @@
       });
     }
 
-    function loadData() {
+    // 保存データ(またはLoadしたファイル)を今のバージョンの形に直して返す。
+    // loadData と Loadボタンの両方で使う。おかしなデータなら例外を投げる
+    function normalizeState(parsed, rawForBackup) {
+      if (!isPlainObj(parsed) || !Array.isArray(parsed.rows)) throw new Error("bad save");
       var def = initState();
+
+      // 番号が古いデータは、念のため変換前のをバックアップしてから直す
+      var ver = parsed.dataVer || 0;
+      if (ver < DATA_VER) {
+        if (rawForBackup) {
+          try { localStorage.setItem(SAVE_KEY + "_backup", rawForBackup); } catch (e2) {}
+        }
+        for (var v = ver + 1; v <= DATA_VER; v++) {
+          if (MIGRATIONS[v]) MIGRATIONS[v](parsed);
+        }
+        parsed.dataVer = DATA_VER;
+      }
+
+      // 並び順は保存してあるのを活かして、足りない列だけ後ろに足す
+      var order = Array.isArray(parsed.movableOrder) ? parsed.movableOrder.filter(function(k) {
+        return ALL_IDOU.some(function(c) { return c.key === k; });
+      }) : [];
+      ALL_IDOU.forEach(function(c) {
+        if (order.indexOf(c.key) === -1) order.push(c.key);
+      });
+      parsed.movableOrder = order;
+
+      var keepRows = parsed.rows;
+      fillDefaults(parsed, def);
+      parsed.rows = keepRows;
+      parsed.rows.forEach(fixRow);
+      fixRowIds(parsed.rows);
+      fixSettings(parsed);
+      fixWidths(parsed);
+      fixOtters(parsed);
+      return migrateTicks(parsed);
+    }
+
+    function loadData() {
       if (useCache) {
         var saved = null;
         try {
           saved = localStorage.getItem(SAVE_KEY);
           loadedRaw = saved;
-          if (saved) {
-            var parsed = JSON.parse(saved);
-            if (!isPlainObj(parsed) || !Array.isArray(parsed.rows)) throw new Error("bad save");
-
-            // 番号が古いセーブは、念のため変換前のをバックアップしてから直す
-            var ver = parsed.dataVer || 0;
-            if (ver < DATA_VER) {
-              try { localStorage.setItem(SAVE_KEY + "_backup", saved); } catch (e2) {}
-              for (var v = ver + 1; v <= DATA_VER; v++) {
-                if (MIGRATIONS[v]) MIGRATIONS[v](parsed);
-              }
-              parsed.dataVer = DATA_VER;
-            }
-
-            // 並び順は保存してあるのを活かして、足りない列だけ後ろに足す
-            var order = Array.isArray(parsed.movableOrder) ? parsed.movableOrder.filter(function(k) {
-              return ALL_IDOU.some(function(c) { return c.key === k; });
-            }) : [];
-            ALL_IDOU.forEach(function(c) {
-              if (order.indexOf(c.key) === -1) order.push(c.key);
-            });
-            parsed.movableOrder = order;
-
-            var keepRows = parsed.rows;
-            fillDefaults(parsed, def);
-            parsed.rows = keepRows;
-            parsed.rows.forEach(fixRow);
-            fixSettings(parsed);
-            fixOtters(parsed);
-            return migrateTicks(parsed);
-          }
+          if (saved) return normalizeState(JSON.parse(saved), saved);
         } catch (e) {
           // 壊れてたら上書きされる前に退避しとく
           try { if (saved) localStorage.setItem(SAVE_KEY + "_corrupt", saved); } catch (e3) {}
@@ -1746,7 +1841,9 @@
       }
       // 初回(セーブ無し)のキャラにもidを付ける。これが無いと、初回だけタイマー表示が
       // 1行目にしか出なくて、リロードするまでズレてた。中身(名前/チェック)は触らない
+      var def = initState();
       def.rows.forEach(fixRow);
+      fixRowIds(def.rows);
       fixSettings(def);
       fixOtters(def);
       return migrateTicks(def);
@@ -1878,9 +1975,10 @@
       }
     }
 
-    function openKakunin(title, message, actionFn) {
+    function openKakunin(title, message, actionFn, okLabel) {
       document.getElementById("confirm-title").textContent = title;
       document.getElementById("confirm-message").textContent = message;
+      document.getElementById("confirm-ok-btn").textContent = okLabel || "Yes, Uncheck All";
       kakuninFn = actionFn;
       document.getElementById("confirm-modal").classList.add("open");
     }
@@ -1941,8 +2039,8 @@
 
       cols.forEach(function(col) {
         var colEl = document.createElement("col");
-        // 右端の操作ボタン(✓と✕)の列は幅固定
-        var w = col.isDelete ? 84 : (state.colWidths[col.key] || 80);
+        // 右端の削除ボタンの列は幅固定
+        var w = col.isDelete ? 56 : (state.colWidths[col.key] || 80);
         colEl.style.width = w + "px";
         colgroup.appendChild(colEl);
 
@@ -1961,6 +2059,19 @@
             arrow.className = "sort-indicator";
             arrow.textContent = state.sortDir === 1 ? "▲" : "▼";
             th.appendChild(arrow);
+          }
+
+          // この列を全部チェック/外す (いま見えてるキャラ全員。検索中は絞り込み中の分だけ)
+          if (KEY_RESET[col.key]) {
+            var master = document.createElement("input");
+            master.type = "checkbox";
+            master.className = "col-master";
+            master.setAttribute("data-key", col.key);
+            master.title = "Tick / untick " + col.label + " for every character shown";
+            master.setAttribute("aria-label", "Tick all " + col.label);
+            master.addEventListener("click", function(e) { e.stopPropagation(); });
+            master.addEventListener("change", function() { tickColumn(col.key, master.checked); });
+            th.appendChild(master);
           }
 
           th.addEventListener("click", function(e) {
@@ -2071,6 +2182,7 @@
       cb.checked = checked;
       cb.addEventListener("change", function(e) {
         setCheck(rowIdx, key, e.target.checked);
+        refreshMasters();
         if (key === "hasCharm") {
           var r = state.rows[rowIdx];
           r.charmEndUTC = e.target.checked ? Date.now() + HOUR24_MS : null;
@@ -2089,12 +2201,14 @@
       return num >= 100 ? "SLv." + Math.max(1, num - 100) : "Lv." + num;
     }
 
-    // 入力を数字にする。"slv5" みたいにSから始めたらSLv扱い (5 → 104)
+
+
+    // 入力を数字にする。"slv5" みたいにSから始めたらSLv扱い (SLv.5 → 105)
     function parseLevel(text) {
       var m = String(text).match(/\d+/);
       if (!m) return null;
       var n = parseInt(m[0], 10);
-      if (/^\s*s/i.test(text)) n += 99;
+      if (/^\s*s/i.test(text)) n += 100;
       return Math.max(1, Math.min(140, n));
     }
 
@@ -2115,6 +2229,37 @@
       renderAll();
     }
 
+    // 検索で絞り込み中なら、合うキャラだけ「見えてる」扱い
+    function rowShown(row) {
+      return !searchWord || (row.name + " " + row.note).toLowerCase().indexOf(searchWord) !== -1;
+    }
+
+    function tickColumn(key, on) {
+      state.rows.forEach(function(row, idx) {
+        if (rowShown(row)) setCheck(idx, key, on);
+      });
+      saveData();
+      renderBody();
+    }
+
+    // ヘッダーの全部チェックの状態(全部/一部/なし)を今のチェックに合わせる
+    function refreshMasters() {
+      var masters = document.querySelectorAll("#header-row .col-master");
+      for (var i = 0; i < masters.length; i++) {
+        var key = masters[i].getAttribute("data-key");
+        var total = 0;
+        var on = 0;
+        state.rows.forEach(function(r) {
+          if (!rowShown(r)) return;
+          total++;
+          if (r.checks[key]) on++;
+        });
+        masters[i].checked = total > 0 && on === total;
+        masters[i].indeterminate = on > 0 && on < total;
+        masters[i].disabled = total === 0;
+      }
+    }
+
     function clearRowDropMarks() {
       var marked = document.querySelectorAll("tr.drop-before, tr.drop-after");
       for (var i = 0; i < marked.length; i++) {
@@ -2128,12 +2273,9 @@
       tbody.innerHTML = "";
 
       var shown = 0;
-      // いま見えてるチェック列 (行の✓ボタン用)
-      var tickKeys = cols.filter(function(c) { return KEY_RESET[c.key]; }).map(function(c) { return c.key; });
-
       state.rows.forEach(function(row, rowIdx) {
         // 検索中は合わないキャラを飛ばす。rowIdxは元のままだからズレない
-        if (searchWord && (row.name + " " + row.note).toLowerCase().indexOf(searchWord) === -1) return;
+        if (!rowShown(row)) return;
         shown++;
 
         var tr = document.createElement("tr");
@@ -2251,9 +2393,6 @@
             cwrap.appendChild(tcell);
             td.appendChild(cwrap);
           } else if (col.isDelete) {
-            var box = document.createElement("div");
-            box.className = "row-actions";
-
             var delBtn = document.createElement("button");
             delBtn.type = "button";
             delBtn.className = "del-btn";
@@ -2264,9 +2403,7 @@
               saveData();
               renderBody();
             });
-            // box.appendChild(allBtn);
-            box.appendChild(delBtn);
-            td.appendChild(box);
+            td.appendChild(delBtn);
           } else {
             td.classList.add("tick-cell");
             if (col.isRevs) td.classList.add("revs-cell");
@@ -2308,6 +2445,7 @@
         ? "Showing " + shown + " of " + state.rows.length
         : state.rows.length + (state.rows.length === 1 ? " character" : " characters");
 
+      refreshMasters();
       tick();
     }
 
@@ -2412,13 +2550,13 @@
       // Otters: 1時間たったら通知して止める。通知の○分前を指定してたら、その時にも鳴らす
       state.otters.forEach(function(o, i) {
         var timeEl = document.getElementById("otter-time-" + i);
-        var radio = document.getElementById("otter-radio-" + i);
+        var sw = document.getElementById("otter-switch-" + i);
         var running = false;
 
         if (o.endAt) {
           var left = o.endAt - now;
           if (left <= 0) {
-            if (state.notif.otterEnabled && !o.alerted) notify("Otter " + (i + 1), "Time to feed your Otter!");
+            if (state.notif.otterEnabled && !o.alerted) notify("Otter " + (i + 1), "Time to feed your Otters!");
             o.endAt = null;
             o.alerted = false;
             needSave = true;
@@ -2428,7 +2566,7 @@
             if (state.notif.otterEnabled && !o.alerted && leadMs > 0 && left <= leadMs) {
               o.alerted = true;
               needSave = true;
-              notify("Otter " + (i + 1), "Time to feed your Otter!");
+              notify("Otter " + (i + 1), "Time to feed your Otters!");
             }
             timeEl.textContent = fmtTime(left);
             timeEl.classList.toggle("low", left <= 5 * 60 * 1000);
@@ -2440,7 +2578,7 @@
           timeEl.classList.remove("low");
         }
         timeEl.classList.toggle("running", running);
-        radio.checked = running;
+        sw.checked = running;   // 時間が切れたら自動でOFFに戻る
       });
 
       if (needSave) saveData();
@@ -2451,8 +2589,25 @@
     }
 
     // ---- タイマーのモーダル ----
+    var CHARM_HINT = 'Enter <b>HH:MM:SS</b> (e.g. <code>13:54:28</code>) or hours (e.g. <code>24</code>).';
+
+    // Ottersのタイマーを手で打ち込む
+    function openOtterTimerModal(i) {
+      editIdx = null;
+      editOtter = i;
+      document.getElementById("modal-title").textContent = "Otter " + (i + 1) + " Timer";
+      document.getElementById("timer-hint").innerHTML = 'Type the time left as <b>HH:MM:SS</b> (e.g. <code>00:35:00</code>). Max 1 hour. Leave empty to turn it off.';
+      var o = state.otters[i];
+      var input = document.getElementById("timer-input");
+      input.value = (o.endAt && o.endAt > Date.now()) ? fmtTime(o.endAt - Date.now()) : "";
+      document.getElementById("timer-modal").classList.add("open");
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    }
+
     function openTimerModal(index) {
       editIdx = index;
+      editOtter = null;
+      document.getElementById("timer-hint").innerHTML = CHARM_HINT;
       var row = state.rows[index];
       document.getElementById("modal-title").textContent = "Charm Timer: " + row.name;
       var input = document.getElementById("timer-input");
@@ -2466,32 +2621,42 @@
     function closeTimerModal() {
       document.getElementById("timer-modal").classList.remove("open");
       editIdx = null;
+      editOtter = null;
+    }
+
+    // "13:54:28" や "24"(時間) をミリ秒にする。読めなかったらnull
+    function parseDuration(text) {
+      if (text.indexOf(":") !== -1) {
+        var parts = text.split(":");
+        var h = Number(parts[0]) || 0;
+        var m = Number(parts[1]) || 0;
+        var sec = Number(parts[2]) || 0;
+        return (h * 3600 + m * 60 + sec) * 1000;
+      }
+      if (!isNaN(parseFloat(text))) return parseFloat(text) * 3600 * 1000;
+      return null;
     }
 
     function saveTimerModal() {
-      if (editIdx === null) return;
       var trimmed = document.getElementById("timer-input").value.trim();
+      var ms = trimmed ? parseDuration(trimmed) : 0;   // 空っぽ = タイマーを消す
+      if (ms === null) {
+        showToast("Couldn't read that time", "Try something like 00:35:00");
+        return;
+      }
 
-      if (!trimmed) {
-        state.rows[editIdx].charmEndUTC = null;
-        state.rows[editIdx].charmAlerted = false;
-        state.rows[editIdx].checks.hasCharm = false;
-      } else if (trimmed.indexOf(":") !== -1) {
-        // 13:54:28 みたいな書き方
-        var parts = trimmed.split(":");
-        var h = Number(parts[0]) || 0;
-        var m = Number(parts[1]) || 0;
-        var s = Number(parts[2]) || 0;
-        var ms = (h * 3600 + m * 60 + s) * 1000;
-        state.rows[editIdx].charmEndUTC = ms > 0 ? (Date.now() + ms) : null;
-        state.rows[editIdx].charmAlerted = false;
-        state.rows[editIdx].checks.hasCharm = ms > 0;
-      } else if (!isNaN(parseFloat(trimmed))) {
-        // 24 とか時間だけ入れたとき
-        var hMs = parseFloat(trimmed) * 3600 * 1000;
-        state.rows[editIdx].charmEndUTC = hMs > 0 ? (Date.now() + hMs) : null;
-        state.rows[editIdx].charmAlerted = false;
-        state.rows[editIdx].checks.hasCharm = hMs > 0;
+      if (editOtter !== null) {
+        var o = state.otters[editOtter];
+        ms = Math.min(ms, OTTER_MS);
+        o.endAt = ms > 0 ? Date.now() + ms : null;
+        o.alerted = false;
+      } else if (editIdx !== null) {
+        var row = state.rows[editIdx];
+        row.charmEndUTC = ms > 0 ? Date.now() + ms : null;
+        row.charmAlerted = false;
+        row.checks.hasCharm = ms > 0;
+      } else {
+        return;
       }
 
       saveData();
@@ -2565,6 +2730,22 @@
       return hours.map(function(h) { return fmtHM(h, resetMin()); }).join(sep);
     }
 
+    // 文字がはみ出す時だけフォントを小さくする。元の大きさ(CSSの値)から始めて、収まるまで縮める
+    function fitText(el) {
+      el.style.fontSize = "";
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && size > 7) {
+        size -= 0.5;
+        el.style.fontSize = size + "px";
+      }
+    }
+
+    // 12H/24Hで時刻や説明が長くなっても、カードの大きさは変えずに文字のほうを縮める
+    function fitClockText() {
+      var els = document.querySelectorAll(".clock-card:not(.otter-card) .clock-label, .clock-card .clock-value");
+      for (var i = 0; i < els.length; i++) fitText(els[i]);
+    }
+
     // 時計カードとかのラベルをサーバー時間の設定に合わせる
     function applyLabels() {
       var off = fmtOffset(state.settings.serverOffsetMin);
@@ -2574,6 +2755,7 @@
       document.getElementById("revs-label").textContent = "REVS / AMT (" + fmtResetTimes(RESET_HOURS.revs, " & ") + ")";
       document.getElementById("abyss-label").textContent = "Deep Abyss (" + fmtResetTimes(RESET_HOURS.abyss, " / ") + ")";
       document.getElementById("notif-daily-text").textContent = "Notify before Daily Reset (" + dailyText + ")";
+      fitClockText();
     }
 
     // ---- 色の計算 ----
@@ -2686,9 +2868,9 @@
         }
       });
 
-      // マークの色は、元のアクセント色を変えたら一緒に変わる (マーク自体を変えてたらそっち優先)
+      // マークの線の色は、元のアクセント色を変えたら一緒に変わる (マーク自体を変えてたらそっち優先)
       [["--primary", "--mark-daily"], ["--purple", "--mark-revs"], ["--abyss", "--mark-abyss"]].forEach(function(t) {
-        if (mine[t[0]] && !mine[t[1]]) out[t[1]] = mixHex(pick("--bg-surface"), pick(t[0]), dark ? 0.4 : 0.3);
+        if (mine[t[0]] && !mine[t[1]]) out[t[1]] = mixHex(pick("--bg-surface"), pick(t[0]), 0.8);
       });
 
       Object.keys(out).forEach(function(k) { body.style.setProperty(k, out[k]); });
@@ -2930,6 +3112,7 @@
       saveData();
       applyView();
       renderAll();   // 列ヘッダーのツールチップの時刻も作り直す
+      fitClockText();
     });
 
     document.getElementById("dark-mode-btn").addEventListener("click", function() {
@@ -3052,6 +3235,14 @@
     });
 
     document.getElementById("modal-clear-btn").addEventListener("click", function() {
+      if (editOtter !== null) {
+        state.otters[editOtter].endAt = null;
+        state.otters[editOtter].alerted = false;
+        saveData();
+        closeTimerModal();
+        tick();
+        return;
+      }
       if (editIdx !== null) {
         state.rows[editIdx].charmEndUTC = null;
         state.rows[editIdx].charmAlerted = false;
@@ -3206,17 +3397,92 @@
       renderAll();
     });
 
-    // Otters: ラジオをONにすると1時間のカウントダウン開始。もう一回押すと止まる
+    // Otters: スイッチをONにすると1時間のカウントダウン開始。時間が切れたら自動でOFFに戻る
     [0, 1].forEach(function(i) {
-      var radio = document.getElementById("otter-radio-" + i);
-      radio.addEventListener("click", function() {
+      var sw = document.getElementById("otter-switch-" + i);
+      sw.addEventListener("change", function() {
         var o = state.otters[i];
-        o.endAt = o.endAt ? null : Date.now() + OTTER_MS;
+        o.endAt = sw.checked ? Date.now() + OTTER_MS : null;
         o.alerted = false;
         saveData();
         tick();
-        radio.checked = !!o.endAt;
       });
+
+      // 時間のとこをクリックすると手で打ち込める
+      var timeEl = document.getElementById("otter-time-" + i);
+      timeEl.addEventListener("click", function() { openOtterTimerModal(i); });
+      timeEl.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openOtterTimerModal(i);
+        }
+      });
+    });
+
+    // いまのリストを .json にしてダウンロード
+    document.getElementById("save-list-btn").addEventListener("click", function() {
+      var d = new Date();
+      var day = d.getFullYear() + "-" + zero2(d.getMonth() + 1) + "-" + zero2(d.getDate());
+      var fileName = "aura-kingdom-list-" + day + ".json";
+      var pack = {
+        app: "Aura Kingdom Stuffs",
+        savedAt: d.toISOString(),
+        dataVer: DATA_VER,
+        data: state
+      };
+      var blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast("Saved", "Downloaded " + fileName + " (list + all settings)");
+    });
+
+    // Load: Saveで作った .json を読み込む。リストも設定もぜんぶ置き換わる
+    var loadInput = document.getElementById("load-file");
+    document.getElementById("load-list-btn").addEventListener("click", function() {
+      loadInput.value = "";   // 同じファイルをもう一回選んでもchangeが出るように
+      loadInput.click();
+    });
+
+    loadInput.addEventListener("change", function() {
+      var file = loadInput.files && loadInput.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        var incoming;
+        try {
+          var obj = JSON.parse(reader.result);
+          // Saveで作ったファイル({app, data})でも、中身(state)だけでもOK
+          var data = (obj && isPlainObj(obj.data) && Array.isArray(obj.data.rows)) ? obj.data : obj;
+          incoming = normalizeState(data, null);
+        } catch (err) {
+          showToast("Couldn't Load", "That file isn't a valid list (.json).");
+          return;
+        }
+        openKakunin(
+          "Load this list?",
+          "This replaces your current list and all your settings with \"" + file.name + "\" (" + incoming.rows.length + " characters). Your current data is kept as a backup in this browser.",
+          function() {
+            try {
+              var before = localStorage.getItem(SAVE_KEY);
+              if (before) localStorage.setItem(SAVE_KEY + "_before_load", before);
+            } catch (e2) {}
+            state = incoming;
+            saveData();
+            applyView();
+            renderAll();
+            fitClockText();
+            showToast("Loaded", incoming.rows.length + " characters and your settings are back.");
+          },
+          "Yes, Load It"
+        );
+      };
+      reader.readAsText(file);
     });
 
     // 他のタブで保存されてたら読み直す。開きっぱなしのタブが古いまま、を防ぐ
@@ -3250,6 +3516,12 @@
 
     applyView();
     renderAll();
+    fitClockText();
+    var resizeTimer = null;
+    window.addEventListener("resize", function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(fitClockText, 150);
+    });
     setInterval(tick, 1000);
   </script>
 </body>
